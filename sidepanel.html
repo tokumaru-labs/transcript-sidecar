@@ -69,7 +69,12 @@
         <h2 data-i18n="transcript.heading">Transcript</h2>
         <span id="cueCount" class="cue-count"></span>
       </div>
-      <div id="transcript" class="transcript" aria-live="polite"></div>
+      <div id="searchControls" hidden>
+        <label class="field-label" for="cueSearch" data-i18n="search.label">字幕内検索</label>
+        <input id="cueSearch" type="search" autocomplete="off" spellcheck="false" aria-controls="transcript">
+        <p id="searchSummary" role="status" class="search-summary"></p>
+      </div>
+      <div id="transcript" class="transcript"></div>
     </section>
 
     <footer class="footer">

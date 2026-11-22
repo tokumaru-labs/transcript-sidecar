@@ -449,3 +449,25 @@ h1 {
     --border: #dfe3e8;
   }
 }
+
+#cueSearch {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  background: var(--panel);
+  color: var(--text);
+}
+#cueSearch:focus-visible { outline: 2px solid var(--accent); }
+#searchControls { margin-bottom: 10px; }
+.search-summary { margin: 5px 0; font-size: 12px; color: var(--muted); }
+.search-summary:empty { margin: 0; }
+.cue[hidden] { display: none; }
+.cue.search-hit {
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  box-shadow: inset 3px 0 var(--accent);
+  padding-inline-start: 7px;
+}
+.cue.search-group { margin-top: 12px; border-top: 1px solid var(--border); }

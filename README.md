@@ -4,12 +4,14 @@
 
 A small, privacy-focused Manifest V3 Chrome extension for copying, formatting, and exporting transcripts from YouTube videos.
 
-**Current version: 0.4.2**
+**Branch version: 0.5.0 (includes transcript search and the 0.4.3 candidate’s caption recovery)**
 **Publisher: Tokumaru Labs**
 
 > No account. No tracking. No ads. No developer-operated transcript server.
 
 ## Features
+
+In 0.5.0, search the loaded transcript to see matching passages with surrounding captions. Select a timestamp to play that moment. Clear the search or press Esc to show all captions. Copy and export still use the full transcript.
 
 - Opens in Chrome Side Panel
 - **Japanese / English interface**, switchable at any time from the **JP** / **EN** toggle in the header
@@ -26,6 +28,24 @@ A small, privacy-focused Manifest V3 Chrome extension for copying, formatting, a
 - No ads
 - No developer-operated backend server
 - No third-party runtime JavaScript dependencies
+
+## Caption recovery in v0.4.3
+
+If a video plays with CC captions in your signed-in YouTube account but the
+normal caption requests fail, this version can try a matching recent request
+already made by that video's player. No additional permissions are requested.
+This targets members-only and other authenticated playback cases; it does not
+grant access to videos your account cannot view.
+
+Play the video with CC enabled in the selected caption language, then press
+Reload in the Side Panel. If that fails, reload the YouTube page, enable CC,
+and retry. Recovery depends on the browser retaining a recent matching player
+request; it is not guaranteed for every video. Closed captions, the description,
+and the YouTube transcript panel are never toggled by the extension.
+
+The new path has automated fixture coverage. Real authenticated members-only
+video verification is still pending for this release candidate.
+See [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) for the report that motivated it.
 
 ## What changed in v0.4.0
 
@@ -95,7 +115,7 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 2. Open `chrome://extensions/` in Chrome.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked**.
-5. Select the extracted `transcript-sidecar-v0.4.2` folder.
+5. Select the extracted `transcript-sidecar-v0.5.0` folder.
 6. Open a YouTube video that has captions.
 7. Click the **Transcript Sidecar** extension icon.
 8. Pick **JP** or **EN** in the header if you want to change the interface language.

@@ -1,8 +1,8 @@
-# Chrome Web Store submission notes — Transcript Sidecar v0.4.1
+# Chrome Web Store submission notes — Transcript Sidecar v0.5.0
 
-Current released runtime: **0.4.0**. The approved upload package prepared from this branch is **0.4.1**.
+Previous released runtime: **0.4.2**. This branch prepares **0.5.0** (replacing the 0.4.3 draft).
 
-This file is publisher material only and is not required at runtime. Do not submit or publish from this branch.
+This file is publisher material only and is not required at runtime. The owner authorized website and store publication on 2026-11-20. Submit the final package after verification; live authenticated-video verification remains pending.
 
 ## Product name
 
@@ -30,6 +30,7 @@ Transcript Sidecarは、YouTube動画で利用できる字幕をChromeのサイ�
 
 主な機能:
 - Chromeサイドパネルで文字起こしを表示
+- 字幕内検索で一致した箇所と前後の字幕を表示し、時刻からその場面へ移動。検索中もコピー・保存は全文が対象
 - 全文をワンクリックでコピー
 - 字幕特有の細かい改行を除去
 - 内容を変更せず、タイミングと文章量をもとに段落を整える「読みやすくコピー」
@@ -51,6 +52,8 @@ Transcript Sidecarは、YouTube動画で利用できる字幕をChromeのサイ�
 
 Transcript Sidecarは、現在開いている動画に関連するYouTubeの字幕リソースだけを取得します。YouTube側で字幕が提供されている動画が対象であり、音声そのものをAIで文字起こしする機能は含まれていません。
 
+通常の取得が失敗する場合、プレイヤーが直近に使用した字幕リクエストからの再取得を試みます。メンバー限定動画では、視聴権限のあるYouTubeアカウントでログインし、動画を再生できることが必要です。YouTubeで選択した言語のCC字幕をオンにして再生してから、拡張機能の「読み込み直す」を押してください。直近のリクエストが利用できない場合など、取得できない動画もあります。追加の権限や外部字幕サーバーは使いません。
+
 Open source by Tokumaru Labs.
 
 ## Detailed description — English
@@ -61,6 +64,7 @@ Transcript acquisition does not open or close YouTube's own transcript panel and
 
 Main features:
 - View the transcript in Chrome's Side Panel
+- Search captions and jump to matching passages with their surrounding lines. Copy and export always include the full transcript.
 - Copy the full transcript in one click
 - Remove artificial caption-segment line breaks
 - Copy readable paragraphs without rewriting the caption wording
@@ -81,6 +85,8 @@ Privacy:
 - No host permissions outside YouTube
 
 Transcript Sidecar retrieves only YouTube-owned caption resources associated with the video currently open in the browser. It supports videos for which YouTube provides captions and does not transcribe audio with AI.
+
+If normal retrieval fails, the extension can retry a recent matching caption request already made by YouTube's player. Members-only videos require a signed-in YouTube account with viewing access. Play the video with CC enabled in the selected caption language, then press Reload in the Side Panel. Recovery may be unavailable if the browser no longer retains the matching request. No additional permissions or external transcript servers are used.
 
 Open source by Tokumaru Labs.
 

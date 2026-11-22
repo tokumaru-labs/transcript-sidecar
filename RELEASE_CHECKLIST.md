@@ -1,78 +1,41 @@
-# Public release checklist — v0.4.2
+# Release checklist — v0.5.0
 
-The approved release-package version is `0.4.2`. Publication remains separately approval-gated.
+The owner authorized the feature, website update, and Chrome Web Store publication on 2026-11-20. No repeat approval is needed within that scope. Release readiness still requires the checks below; an upload or review submission is not the same as public availability.
 
-## Code
+## Automated and source checks
 
-- [x] Manifest V3
-- [x] YouTube-only host permissions
-- [x] No remote runtime code
-- [x] No analytics / ads / tracking
-- [x] No npm/runtime dependencies
-- [x] Full transcript copy
-- [x] Readable paragraph copy
-- [x] Timestamped copy
-- [x] Markdown copy
-- [x] TXT / MD download
-- [x] Click timestamp to seek
-- [x] Duplicate-transcript safeguards
-- [x] JP / EN Side Panel UI and persisted language choice
-- [x] Extension-context timed-text retrieval preserved
-- [x] Page-context timed-text retrieval preserved
-- [x] Silent YouTube `get_panel` transcript-data fallback
-- [x] No automatic description expansion
-- [x] No automatic YouTube transcript-panel open or close
-- [x] Read-only fallback for an already user-opened transcript panel
-- [x] Local acquisition-method diagnostics without transcript-text logging
-- [ ] Automated regression suite green on the final release commit
-- [ ] Real Chrome: previously auto-opening video loads silently
-- [ ] Real Chrome: transcript panel closed state preserved
-- [ ] Real Chrome: description expanded/collapsed state preserved
-- [ ] Real Chrome: Side Panel close / reopen
-- [ ] Real Chrome: YouTube SPA navigation to a second video
-- [ ] Real Chrome: caption-track switch where available
-- [ ] Real Chrome: JP → EN → JP
-- [ ] Real Chrome: timestamp click-to-seek
-- [ ] Real Chrome: full/readable/timestamp/Markdown copy
-- [ ] Real Chrome: TXT / Markdown download
-- [ ] Real Chrome: no-caption failure path stays fail-closed
+- [x] Existing and new Node regression tests: 68 passed on the candidate implementation.
+- [x] No new permissions, hosts, dependencies, remote code, or background network observer.
+- [x] Exact current-video / selected-track matching and stale-result rejection.
+- [x] Manual/ASR, language, named-track, translation, expired request, and segmented request negative cases.
+- [x] Signed URLs and authentication-related parameters excluded from new-route diagnostics.
+- [x] Existing timed-text successes and alternate-player fallback preserved.
+- [x] Japanese/English retry help, privacy explanation, store copy, and acknowledgment prepared.
+- [x] Independent reviews of the caption recovery and search implementations: no code Blockers.
+- [x] Search, adjacent context, Esc, locale switching and timestamp callback checked in Chrome with example captions.
+- [ ] Verify timestamp jumps and Japanese IME in the installed extension on a real video.
+- [ ] Final package content and SHA-256 recorded.
 
-## Localization and store material
+## Required live Chrome verification
 
-- [x] `_locales/en/messages.json`
-- [x] `_locales/ja/messages.json`
-- [x] English item summary within 132 characters
-- [x] Japanese item summary within 132 characters
-- [x] English detailed-description draft
-- [x] Japanese detailed-description draft
-- [x] Manual Developer Dashboard localization steps documented
-- [ ] Localized listing screenshots approved
-- [ ] Final listing/privacy consistency check
+The Node cases use synthetic page/network data. They do not prove compatibility with today's YouTube members-only playback.
 
-## GitHub
+- [ ] Normal public video still loads, with copy, TXT/Markdown export, timestamp seeking, and JP/EN working.
+- [ ] Signed-in account can already play the selected members-only video and see its CC captions.
+- [ ] With that video's CC in the selected language, the candidate loads full captions; verify beginning, middle, end against the video's captions.
+- [ ] A video the account cannot view stays unavailable; no paywall or access checks are bypassed.
+- [ ] Manual/ASR and language switching do not return another selected track.
+- [ ] YouTube SPA navigation and Side Panel close/reopen discard old results.
+- [ ] No-caption or missing/evicted Resource Timing records show useful retry guidance without page clicks or settings changes.
 
-- [x] README
-- [x] LICENSE (GPL-3.0-only)
-- [x] TRADEMARKS.md
-- [x] PRIVACY.md
-- [x] CHANGELOG.md
-- [x] CONTRIBUTING.md
-- [x] SECURITY.md
-- [ ] Merge approved local branch to `main`
-- [ ] Tag the approved version
-- [ ] Create GitHub Release
+## Publication order
 
-## Chrome Web Store
+1. Complete live verification and review; remove candidate-only notices only after they pass.
+2. Publish matching source and privacy disclosure; identify the production ZIP by its SHA-256.
+3. Upload to the existing Transcript Sidecar store item, verify localized listings and privacy declarations, and submit for review with publication as authorized.
+4. Observe the store's status; do not claim the version is publicly available while still under review.
+5. After store availability is confirmed, publish the prepared website version and FAQ changes when the store version is available, or explicitly label a pending release without replacing the current public-version number.
 
-- [ ] Prepare upload-ready runtime ZIP with the approved version number
-- [x] JA / EN Store listing draft
-- [x] Single-purpose draft
-- [x] Permission-justification drafts
-- [x] Remote-code declaration draft
-- [x] Data-use disclosure draft
-- [ ] Upload current localized screenshot(s)
-- [ ] Verify the stable public privacy-policy URL
-- [ ] Enter English and Japanese localized listing fields
-- [ ] Complete Privacy practices tab
-- [ ] Confirm Distribution settings
-- [ ] Submit for review only after Toku approval
+## Current limitation
+
+The recovery path needs a matching recent XHR resource entry in the current page. Chrome may evict or omit such entries. This is not a promise that every members-only video can be retrieved. A persistent request observer would be a separate design/permission decision, not part of this release.

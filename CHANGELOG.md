@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.1 — caption selection (candidate)
+
+- Follow the current player caption language and preserve explicit choices on refresh of the same video. Ask for a choice when multiple tracks are available without a reliable default.
+
+## 0.5.0 — transcript search
+
+- Search the loaded transcript locally, including phrases that span adjacent captions. Matching rows appear with one caption before and after them. Select a timestamp to seek, or clear the search to return to all captions.
+- Normalization is for matching only. Copy and export retain the original, complete transcript. Search text is not saved or transmitted. No new permissions or external services.
+- Includes the recovery work described below. 0.4.3 was a draft, not a separate public release.
+
+## 0.4.3 — superseded candidate
+
+- Add an on-demand recovery route for caption requests already made by the current YouTube player, after the existing direct timed-text routes fail. This targets cases such as members-only videos the signed-in user can already view; it does not bypass access restrictions.
+- Match the current video and exact selected caption identity, including language, manual/ASR kind, named track, and translation. Reject expired, ambiguous, segmented, or stale requests.
+- Reuse the request URL without modifying signed parameters. Keep signed URLs and authentication-related parameters out of diagnostics and persistent storage.
+- Preserve existing acquisition paths, permission scope, and YouTube UI state. No new runtime dependencies or background network observer.
+- Add Japanese/English retry guidance. Recovery requires an available recent player request; the browser can evict Resource Timing entries, so it is not a guarantee for every restricted video.
+- See ACKNOWLEDGMENTS.md for the report and fork that informed this work. Live authenticated members-only verification is still required before release.
+
 ## 0.4.2 — 2026-08-22
 
 ### Fixed
