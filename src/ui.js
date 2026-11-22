@@ -1,4 +1,5 @@
 import { getLanguage, setLanguage, syncDocumentLanguage, translate } from './i18n.js';
+import { indexTranscript, matchTranscript } from './transcript-search.js';
 import { formatTimestamp } from './text.js';
 
 const elements = {};
@@ -13,6 +14,8 @@ let toastTimer = null;
  */
 let currentStatus = null;
 let currentCueCount = null;
+let searchIndex = null;
+let searchMatches = null;
 
 /**
  * Resolve and cache all required DOM elements once.
@@ -37,6 +40,9 @@ export function initializeUi() {
     'refreshButton',
     'transcript',
     'cueCount',
+    'cueSearch',
+    'searchControls',
+    'searchSummary',
     'toast',
     'diagnostics',
     'diagnosticsList',
@@ -49,6 +55,17 @@ export function initializeUi() {
     elements[id] = element;
   }
 
+  elements.cueSearch.addEventListener('input', e => {
+    if (!e.isComposing) filterCues();
+  });
+  elements.cueSearch.addEventListener('compositionend', filterCues);
+  elements.cueSearch.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.isComposing && elements.cueSearch.value) {
+      e.preventDefault();
+      elements.cueSearch.value = '';
+      filterCues();
+    }
+  });
   return elements;
 }
 
@@ -129,6 +146,7 @@ export function applyTranslations() {
   renderStatus();
   renderCueCount();
   refreshSeekTitles();
+  describeSearch();
 }
 
 function renderStatus() {
@@ -232,7 +250,38 @@ export function renderTrackOptions(tracks, selectedIndex) {
     elements.trackSelect.appendChild(option);
   });
 
+  if (selectedIndex < 0) {
+    const placeholder = document.createElement('option');
+    placeholder.value = '-1';
+    placeholder.disabled = true;
+    placeholder.textContent = translate('track.choose');
+    elements.trackSelect.prepend(placeholder);
+  }
   elements.trackSelect.value = String(selectedIndex);
+}
+
+function describeSearch() {
+  elements.searchSummary.textContent = !searchMatches ? '' : searchMatches.count
+    ? translate('search.count', { count: searchMatches.count }) : translate('search.none');
+}
+
+function filterCues() {
+  if (!searchIndex) return;
+  searchMatches = matchTranscript(searchIndex, elements.cueSearch.value);
+  const hits = searchMatches?.hits;
+  // Only toggle visibility; timestamps keep their original seek handlers.
+  const rows = elements.transcript.children;
+  let previousVisible = true;
+  for (let i = 0, n = rows.length; i < n; i++) {
+    const hit = hits?.has(i) ?? false;
+    const visible = !hits || hit || hits.has(i - 1) || hits.has(i + 1);
+    const row = rows[i];
+    row.hidden = !visible;
+    row.classList.toggle('search-hit', hit);
+    row.classList.toggle('search-group', visible && !previousVisible);
+    previousVisible = visible;
+  }
+  describeSearch();
 }
 
 export function renderTranscript(cues, onSeek) {
@@ -258,11 +307,21 @@ export function renderTranscript(cues, onSeek) {
   });
 
   elements.transcript.replaceChildren(fragment);
+  searchIndex = indexTranscript(cues);
+  searchMatches = null;
+  elements.cueSearch.value = '';
+  elements.searchControls.hidden = !cues.length;
+  describeSearch();
   currentCueCount = cues.length;
   renderCueCount();
 }
 
 export function clearTranscript() {
+  searchIndex = null;
+  searchMatches = null;
+  elements.cueSearch.value = '';
+  elements.searchControls.hidden = true;
+  describeSearch();
   elements.transcript.replaceChildren();
   currentCueCount = null;
   elements.cueCount.textContent = '';

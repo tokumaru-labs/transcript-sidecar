@@ -87,6 +87,32 @@ export async function readVideoMetadata(tabId) {
         ?.playerCaptionsTracklistRenderer
         ?.captionTracks || [];
 
+      const hint = (t) => ({
+        languageCode: String(t?.languageCode || ''),
+        kind: String(t?.kind || ''),
+        vssId: String(t?.vssId || '')
+      });
+      let activeCaption = null;
+      if (videoIdentity && pathVideoIdentity === responseVideoIdentity) {
+        try {
+          const active = player?.getOption?.('captions', 'track');
+          if (active?.translationLanguage?.languageCode) {
+            activeCaption = hint(active.translationLanguage);
+          } else if (active?.languageCode || active?.vssId) {
+            activeCaption = hint(active);
+          }
+        } catch { /* Some player variants do not expose captions options. */ }
+        if (!activeCaption) {
+          const visible = Array.from(player?.querySelector?.('video')?.textTracks || [])
+            .find(t => t.mode === 'showing' && ['captions', 'subtitles'].includes(t.kind) && t.language);
+          if (visible) activeCaption = hint({languageCode: visible.language});
+        }
+      }
+      const renderer = response?.captions?.playerCaptionsTracklistRenderer;
+      const audio = renderer?.audioTracks?.[renderer.defaultAudioTrackIndex ??
+        (renderer.audioTracks.length === 1 ? 0 : -1)];
+      const defaultCaption = hint(captionTracks[audio?.defaultCaptionTrackIndex]);
+
       const getTrackLabel = (track) => {
         const name = track?.name;
 
@@ -104,6 +130,7 @@ export async function readVideoMetadata(tabId) {
         title: response?.videoDetails?.title
           || document.title.replace(/\s*-\s*YouTube\s*$/, ''),
         url: location.href,
+        activeCaption, defaultCaption,
         tracks: (videoIdentity ? captionTracks : []).map((track) => ({
           baseUrl: track.baseUrl,
           languageCode: track.languageCode || '',
@@ -1112,15 +1139,22 @@ export async function readRenderedTranscriptV2(tabId) {
  *
  * @param {number} tabId
  * @param {number} startMs
- * @returns {Promise<void>}
+ * @param {string} videoIdentity
+ * @returns {Promise<boolean>}
  */
-export async function seekVideo(tabId, startMs) {
-  await chrome.scripting.executeScript({
+export async function seekVideo(tabId, startMs, videoIdentity) {
+  const results = await chrome.scripting.executeScript({
     target: { tabId },
     world: 'MAIN',
-    args: [startMs / 1000],
-    func: (seconds) => {
+    args: [startMs / 1000, videoIdentity],
+    func: (seconds, expectedId) => {
+      const url = new URL(location.href);
+      const id = url.pathname === '/watch' ? url.searchParams.get('v')
+        : url.pathname.match(/^\/(?:shorts|live)\/([^/?#]+)/)?.[1];
+      if (!expectedId || id !== expectedId) return false;
       const player = document.getElementById('movie_player');
+      const playingId = player?.getVideoData?.()?.video_id;
+      if (playingId && playingId !== expectedId) return false;
 
       if (typeof player?.seekTo === 'function') {
         player.seekTo(seconds, true);
@@ -1138,4 +1172,5 @@ export async function seekVideo(tabId, startMs) {
       return false;
     }
   });
+  return results?.[0]?.result === true;
 }

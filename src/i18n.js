@@ -26,6 +26,8 @@ const MESSAGES = {
 
     'status.idle': 'YouTube動画を開いて、拡張機能アイコンを押してください。',
     'status.loadingVideo': 'YouTube動画と字幕情報を読み込んでいます…',
+    'track.choose': '字幕を選択',
+    'status.chooseCaption': '再生中の字幕を特定できませんでした。使用する字幕を選択してください。',
     'status.loadingTrack': '「{label}」の字幕を読み込んでいます…',
     'status.loaded': '字幕を読み込みました：{count} セグメント',
 
@@ -33,6 +35,9 @@ const MESSAGES = {
     'diagnostics.copy': '診断情報をコピー',
 
     'field.captions': '字幕',
+    'search.label': '字幕内検索',
+    'search.count': '{count}件一致 · 前後の字幕も表示しています',
+    'search.none': '一致する字幕はありません',
 
     'button.copyPlain': '全文をコピー',
     'button.copyReadable': '読みやすくコピー',
@@ -64,7 +69,7 @@ const MESSAGES = {
     'error.notYouTube': 'YouTubeの動画ページを開いてから、拡張機能アイコンを押してください。',
     'error.noTracks': 'この動画には取得できる字幕が見つかりませんでした。現在は字幕付き動画に対応しています。',
     'error.trackLoadFailed': '字幕トラックを読み込めませんでした。',
-    'error.bodyFetchFailed': '字幕トラックは見つかりましたが本文を取得できませんでした。右上の↻を一度押して再試行してください。',
+    'error.bodyFetchFailed': '字幕本文を取得できませんでした。YouTubeで選択した言語のCC字幕をオンにして動画を再生し、右上の↻で再試行してください。限定動画は視聴権限のあるアカウントでログインが必要です。',
     'error.noHostPermission': 'YouTubeページへのアクセス権がありません。拡張機能を再読み込みして、YouTubeページを更新してください。',
     'error.nothingToCopy': 'コピーする字幕がありません',
     'error.nothingToSave': '保存する字幕がありません',
@@ -83,6 +88,8 @@ const MESSAGES = {
 
     'status.idle': 'Open a YouTube video, then click the extension icon.',
     'status.loadingVideo': 'Loading video and caption details…',
+    'track.choose': 'Select captions',
+    'status.chooseCaption': 'Could not identify the current player captions. Select a track to use.',
     'status.loadingTrack': 'Loading captions for “{label}”…',
     'status.loaded': 'Transcript loaded: {count} segments',
 
@@ -90,6 +97,9 @@ const MESSAGES = {
     'diagnostics.copy': 'Copy diagnostics',
 
     'field.captions': 'Captions',
+    'search.label': 'Search transcript',
+    'search.count': 'Matches: {count} · Includes surrounding captions',
+    'search.none': 'No matching captions',
 
     'button.copyPlain': 'Copy full transcript',
     'button.copyReadable': 'Copy readable',
@@ -121,7 +131,7 @@ const MESSAGES = {
     'error.notYouTube': 'Open a YouTube video page, then click the extension icon.',
     'error.noTracks': 'No captions were found for this video. Videos with captions are supported.',
     'error.trackLoadFailed': 'Could not load the caption track.',
-    'error.bodyFetchFailed': 'The caption track was found, but its text could not be loaded. Press ↻ at the top right to retry.',
+    'error.bodyFetchFailed': 'Captions could not be loaded. Play the video with YouTube CC enabled in the selected language, then press ↻ to retry. Restricted videos require a signed-in YouTube account with access.',
     'error.noHostPermission': 'No access to the YouTube page. Reload the extension, then refresh the YouTube page.',
     'error.nothingToCopy': 'There is no transcript to copy',
     'error.nothingToSave': 'There is no transcript to save',

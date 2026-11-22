@@ -1,3 +1,4 @@
+import { chooseCaption } from './caption-selection.js';
 import { loadCaptionTrack } from './captions.js';
 import { copyText, downloadTextFile, safeFilename } from './files.js';
 import { translate } from './i18n.js';
@@ -36,6 +37,7 @@ const state = {
   videoIdentity: '',
   tracks: [],
   selectedTrackIndex: 0,
+  manualCaption: null,
   loadGeneration: 0,
   cues: []
 };
@@ -53,6 +55,7 @@ function bindEvents() {
 
   ui.trackSelect.addEventListener('change', async () => {
     state.selectedTrackIndex = Number(ui.trackSelect.value);
+    state.manualCaption = { video: state.videoIdentity, track: state.tracks[state.selectedTrackIndex] };
     await loadSelectedTrack();
   });
 
@@ -146,7 +149,9 @@ async function loadCurrentVideo() {
     state.videoUrl = metadata.url || '';
     state.videoIdentity = metadata.videoIdentity;
     state.tracks = Array.isArray(metadata.tracks) ? metadata.tracks : [];
-    state.selectedTrackIndex = 0;
+    if (state.manualCaption?.video !== metadata.videoIdentity) state.manualCaption = null;
+    state.selectedTrackIndex = chooseCaption(state.tracks, state.manualCaption?.track,
+      metadata.activeCaption, metadata.defaultCaption);
 
     if (!state.tracks.length) {
       throw createUiError('error.noTracks');
@@ -156,6 +161,10 @@ async function loadCurrentVideo() {
     renderTrackOptions(state.tracks, state.selectedTrackIndex);
     setContentVisible(true);
 
+    if (state.selectedTrackIndex < 0) {
+      setStatus({ key: 'status.chooseCaption' }, 'normal', false);
+      return;
+    }
     await loadSelectedTrack(loadGeneration);
   } catch (error) {
     if (!isLoadCurrent(state, loadGeneration)) return;
@@ -171,14 +180,15 @@ async function loadSelectedTrack(loadGeneration = beginLoad(state)) {
   const expectedVideoIdentity = state.videoIdentity;
   const track = state.tracks[state.selectedTrackIndex];
 
+  state.cues = [];
+  setActionButtonsDisabled(true);
+  clearTranscript();
+  clearDiagnostics();
   if (!track?.baseUrl || !state.tabId || !expectedVideoIdentity) {
     setStatus({ key: 'error.trackLoadFailed' }, 'error', false);
     return;
   }
 
-  setActionButtonsDisabled(true);
-  clearTranscript();
-  clearDiagnostics();
   // track.label comes from YouTube and is passed through untranslated.
   setStatus(
     { key: 'status.loadingTrack', params: { label: track.label } },
@@ -237,7 +247,8 @@ async function handleSeek(startMs) {
   if (!state.tabId) return;
 
   try {
-    await seekVideo(state.tabId, startMs);
+    const moved = await seekVideo(state.tabId, startMs, state.videoIdentity);
+    if (!moved) showToast({ key: 'toast.seekFailed' });
   } catch (error) {
     console.error('Seek failed:', error);
     showToast({ key: 'toast.seekFailed' });
