@@ -1,0 +1,170 @@
+/* The picker and the extension's floating frame resolve the same theme. */
+:root {
+  color-scheme: light;
+  --bg: #f6f4ee;
+  --panel: #fffefa;
+  --panel-2: #f4f2ed;
+  --text: #141412;
+  --muted: #41403d;
+  --border: #c5c3bb;
+  --accent: #151513;
+  --accent-hover: #3b3a36;
+  --on-action: #fffefa;
+  --detail: #20201e;
+  --ok-ink: #252522;
+  --error: #881c1c;
+  --sheet-ink: #fbfaf6;
+  --deck-text: #111110;
+  --deck-dim: #393936;
+  --rail: #b6b6b0;
+  --signal: #52524e;
+  --cursor: #0d0d0c;
+  --past: #73736e;
+  --saved: #171714;
+  --skipped: #88857c;
+  --action: var(--accent);
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --serif: Georgia, "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --wash: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  --rule: color-mix(in srgb, var(--text) 16%, var(--panel));
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c131e;
+  --panel: #192638;
+  --panel-2: #111d2d;
+  --text: #f3f6f9;
+  --muted: #adbccf;
+  --border: #3b4c60;
+  --accent: #a8c9ed;
+  --accent-hover: #cce2fa;
+  --on-action: #101d30;
+  --detail: #b2d4f7;
+  --ok-ink: #79dfc4;
+  --error: #ff9d91;
+  --sheet-ink: #101d30;
+  --deck-text: #f3f6f9;
+  --deck-dim: #bfccdc;
+  --rail: #52627a;
+  --signal: #9bb4d6;
+  --cursor: #50e4f5;
+  --past: #758aa5;
+  --saved: #6ce0ba;
+  --skipped: #cbaaff;
+  --rule: #324155;
+}
+.ts-deck { box-shadow: inset 0 -1px var(--rule); }
+.format-set h3 svg { color:var(--muted); }
+.format-set:has(button:is(:hover,:focus-visible)) h3 svg { color:var(--detail); }
+.sidecar-mark {
+  display:grid; place-items:center; flex:none; width:24px; aspect-ratio:1;
+  background:var(--action); color:var(--on-action); border-radius:26%;
+}
+.sidecar-mark::before {
+  content:""; width:52%; height:49%; margin-left:8%;
+  background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%);
+}
+.mast .sidecar-mark { width:32px; }
+
+/* Native select keeps keyboard navigation and the system's option list. */
+.theme-picker {
+  display:inline-flex; flex:none; align-items:center; position:relative;
+  border:1px solid var(--border); border-radius:8px;
+  color:var(--text); background:var(--panel);
+}
+.theme-picker svg { position:absolute; pointer-events:none; left:9px; }
+.theme-picker svg path { display:none; }
+.theme-picker:has([value="system"]:checked) .theme-system,
+.theme-picker:has([value="dark"]:checked) .theme-dark,
+.theme-picker:has([value="editorial"]:checked) .theme-editorial { display:block; }
+.theme-picker::after {
+  content:""; position:absolute; width:5px; height:5px; right:11px;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-1px) rotate(45deg);
+  pointer-events:none;
+}
+#themeSelect {
+  appearance:none; cursor:pointer; border:0; color:inherit; background:transparent;
+  padding:0 25px 0 33px; height:33px; font-size:13px; font-weight:600; min-width:0;
+}
+#themeSelect option { background:var(--panel); color:var(--text); }
+.theme-picker:hover { border-color:var(--muted); }
+.theme-picker:focus-within { outline:2px solid var(--detail); outline-offset:2px; }
+#themeSelect:focus { outline:none; }
+.app .theme-picker { border-radius:9px; }
+.app #themeSelect { height:27px; font-size:11px; }
+.app .theme-picker svg { width:15px; height:15px; }
+@media (max-width:420px) {
+  .theme-picker #themeSelect { width:39px; padding:0; opacity:0; }
+  .theme-picker svg { left:6px; }
+  .theme-picker::after { right:7px; }
+  .mast .sidecar-mark { width:26px; }
+}
+@media (max-width:345px) {
+  .brand-row .sidecar-mark { width:20px; }
+  .header-actions { gap:4px; }
+  .header { column-gap:4px; }
+  .mast .brand span:not(.sidecar-mark) { display:none; }
+}
+
+/* Editorial uses the paper, type and rules of the other Tokumaru Labs panels. */
+[data-theme="editorial"] body { background-image:none; }
+[data-theme="editorial"] :is(h1,#exportTitle,.bulk-title,.format-set b) {
+  font-family:var(--serif);
+}
+[data-theme="editorial"] :is(.source label,.field-label,.deck-cap h2,.deck-label,#exportCount) {
+  font-size:13px; font-weight:650;
+}
+[data-theme="editorial"] :is(.source textarea,.editor .ts-line) { font-size:14px; }
+[data-theme="editorial"] :is(.video-title,dialog #exportTitle,.bulk-header .bulk-title) {
+  font-family:Georgia, "Yu Gothic UI", Meiryo, sans-serif;
+}
+[data-theme="editorial"] .format-set button small { font-size:clamp(11px,3.5cqi,13px); }
+[data-theme="editorial"] .mast {
+  border-top:3px solid var(--text); border-bottom:1px solid var(--text);
+  margin-inline:0; padding:10px 0;
+}
+[data-theme="editorial"] .mast h1 { font-size:clamp(19px, 3.2vw, 30px); letter-spacing:-.045em; }
+[data-theme="editorial"] .header {
+  border-top:2px solid var(--text); border-bottom:1px solid var(--text); padding-block:7px;
+}
+[data-theme="editorial"] .brand-row h1 { font-size:18px; letter-spacing:-.04em; }
+[data-theme="editorial"] .sidecar-mark { border-radius:1px; }
+[data-theme="editorial"] .ts-deck { box-shadow:inset 0 -1px var(--text); }
+[data-theme="editorial"] .ts-deck :is(h2,.deck-label) { letter-spacing:.02em; }
+[data-theme="editorial"] .bulk-count { font-weight:700; }
+[data-theme="editorial"] .format-set b { font-size:clamp(12px,4.2cqi,17px); }
+[data-theme="editorial"] :is(.editor,#bulkPanel.bulk-view) {
+  border-radius:0; border:1px solid var(--border); border-block:2px solid var(--text);
+  box-shadow:none; outline:none;
+}
+[data-theme="editorial"] :is(button,.lang-toggle,.theme-picker,.track-select,.source input,.source textarea,
+  .bulk-number,.bulk-format select,.bulk-search input,.video-card,.status-card,.toast,#import,#cueSearch,dialog#exportDialog) {
+  border-radius:2px;
+}
+[data-theme="editorial"] .format-set button:hover { text-decoration:underline; text-underline-offset:3px; }
+[data-theme="editorial"] .mast a[aria-current]::after { height:2px; }
+/* Keep the black playhead distinct from the track at every cue density. */
+[data-theme="editorial"] .ts-track > i { mask:none; height:5px; border-radius:0; }
+[data-theme="editorial"] .ts-track:has(> :nth-child(35)) > i:not(:nth-child(8n)) { border-right:0; }
+/* A native range moves the thumb's centre only as far as half its width from the edges. */
+[data-theme="editorial"] .ts-scrub { --thumb-width:18px; }
+[data-theme="editorial"] .ts-scrub .ts-track { margin-inline:calc(var(--thumb-width) / 2); }
+[data-theme="editorial"] .ts-scrub .current { height:9px; }
+[data-theme="editorial"] .ts-scrub input::-webkit-slider-thumb {
+  width:var(--thumb-width);
+  clip-path:polygon(0 0,100% 0,100% 7px,12px 12px,12px 100%,6px 100%,6px 12px,0 7px);
+}
+[data-theme="editorial"] .cue-sample time {
+  flex:none; background:var(--cursor); color:white; padding:2px 7px;
+  font-size:14px; line-height:1.45; font-weight:700; border-radius:2px;
+}
+[data-theme="editorial"] .ts-line { font-size:13px; font-weight:600; }
+[data-theme="editorial"] .bulk-header .ts-track > .selected { height:9px; }
+[data-theme="editorial"] .bulk-header .ts-track > .saved { height:13px; }
+[data-theme="editorial"] .bulk-header .ts-track > .current {
+  height:20px; min-width:5px; outline:2px solid var(--sheet-ink); z-index:1;
+}
+[data-theme="editorial"] .bulk-header .ts-track > .failed { height:14px; }
+@media (max-width:345px) {
+  [data-theme="editorial"] .brand-row h1 { font-size:15px; }
+}

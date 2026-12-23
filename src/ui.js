@@ -39,6 +39,13 @@ export function initializeUi() {
     'copyMarkdownButton',
     'downloadTxtButton',
     'downloadMarkdownButton',
+    'exportButton',
+    'exportDialog',
+    'exportClose',
+    'exportTitle',
+    'exportCount',
+    'exportTiming',
+    'exportError',
     'refreshButton',
     'transcript',
     'cueCount',
@@ -224,6 +231,8 @@ export function setActionButtonsDisabled(disabled) {
   elements.copyMarkdownButton.disabled = disabled;
   elements.downloadTxtButton.disabled = disabled;
   elements.downloadMarkdownButton.disabled = disabled;
+  elements.exportButton.disabled = disabled;
+  if (disabled && elements.exportDialog.open) elements.exportDialog.close();
 }
 
 export function renderVideoMetadata(title, url) {

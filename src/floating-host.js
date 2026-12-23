@@ -19,8 +19,9 @@ function mountFloating(frameUrl, token) {
   const style = document.createElement('style');
   style.textContent = `
     .view { height: 100%; display: flex; flex-direction: column; color-scheme: light dark; }
-    .bar { display: flex; padding: 4px 8px; background: Canvas; border-bottom: 1px solid GrayText; }
-    button { font: 13px system-ui, sans-serif; color: CanvasText; border: 0; border-radius: 4px;
+    .bar { display: flex; padding: 4px 8px; background: #fbfaf6; color: #222; border-bottom: 1px solid #222; }
+    .bar[data-theme="dark"] { background: #101d30; color: #bfccdc; border-bottom-color: #324155; }
+    button { font: 13px system-ui, sans-serif; color: inherit; border: 0; border-radius: 4px;
       background: transparent; padding: 4px 8px; cursor: pointer; }
     .grip { flex: 1; text-align: left; cursor: grab; touch-action: none; user-select: none; }
     .grip:active { cursor: grabbing; }
@@ -104,7 +105,8 @@ function mountFloating(frameUrl, token) {
 
   function videoKey() {
     const url = new URL(location.href);
-    return url.pathname === '/watch' ? url.pathname + '?' + url.searchParams.get('v') : url.pathname;
+    const key = url.pathname === '/watch' ? url.pathname + '?' + url.searchParams.get('v') : url.pathname;
+    return key + '#' + (url.searchParams.get('list') || '');
   }
   let video = videoKey();
   function onNavigate() {
@@ -123,6 +125,10 @@ function mountFloating(frameUrl, token) {
     port.onDisconnect.addListener(dispose);
     port.onMessage.addListener(message => {
       switch (message.type) {
+        case 'theme':
+          // Only style the grip. The iframe must keep receiving system scheme changes.
+          bar.dataset.theme = message.theme === 'dark' ? 'dark' : 'editorial';
+          break;
         case 'restore':
           if (Number.isFinite(message.x) && Number.isFinite(message.y)) {
             x = message.x;

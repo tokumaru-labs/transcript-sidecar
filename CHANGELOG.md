@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 — 2026-12-23
+
+- Preview individual cues and export the full selected transcript as text, Markdown, an Obsidian note, Word, PDF via print, CSV, SRT, WebVTT or JSON.
+- Choose public channel or playlist videos and export their available default captions in a ZIP with an inventory and results. Filter titles, cancel a batch, keep partial results and select missing items for a retry.
+- Follow the system appearance or choose Dark or Editorial. Language and appearance are stored locally. No additional extension permissions.
+- Updated the privacy policy, English and Japanese listings, and regression tests for the current caption acquisition order.
+
+## 0.6.3 — Published baseline
+
+- Synced this repository with the package already published on the Chrome Web Store, including the floating view, transcript search, matching player-request recovery and optional CC controls.
+
 ## 0.4.2 — 2026-08-22
 
 ### Fixed

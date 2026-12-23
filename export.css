@@ -1,0 +1,130 @@
+.ts-deck {
+  color:var(--deck-text);
+  background:var(--sheet-ink);
+  overflow:hidden;
+  padding:14px 16px;
+}
+.deck-cap { display:flex; align-items:center; gap:9px; min-height:24px; }
+.deck-cap h2, .deck-label {
+  font-size:11px; font-weight:650; color:var(--deck-dim);
+  letter-spacing:.05em; line-height:1.45; margin:0;
+  display:flex; align-items:center; gap:7px;
+}
+.deck-cap h2::before, .deck-label::before {
+  content:""; width:3px; height:12px; background:var(--signal);
+  box-shadow:5px 0 0 -0.5px var(--signal); margin-right:5px; transform:skew(-13deg);
+}
+#exportCount { margin-left:auto; white-space:nowrap; color:var(--deck-dim); font-size:11px; }
+#exportTitle, .ts-deck .bulk-title {
+  margin:6px 0; font-weight:700; font-size:15px; line-height:1.5;
+  white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+}
+.ts-track {
+  display:flex; gap:clamp(1px, .3cqi, 3px);
+  align-items:center; height:20px; pointer-events:none;
+}
+.ts-track > i {
+  display:block; flex:1 1 0; height:10px; min-width:0; border-radius:1px;
+  background: var(--rail);
+  mask:repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px);
+}
+.ts-track:has(> :nth-child(35)) { gap:0; }
+.ts-track:has(> :nth-child(35)) > i { mask:none; border-radius:0; border-right:1px solid var(--sheet-ink); }
+.ts-track > .current { background:var(--signal); height:18px; }
+.ts-track > .past { background:var(--past); }
+.ts-scrub { position:relative; padding:4px 0; }
+.ts-scrub input {
+  appearance:none;
+  position:absolute; inset:0; width:100%; height:100%; margin:0;
+  background:transparent; cursor:ew-resize;
+  /* Keep a gap on both sides of the playhead, even on a dense track. */
+  filter:drop-shadow(2px 0 var(--sheet-ink)) drop-shadow(-2px 0 var(--sheet-ink));
+}
+.ts-scrub input::-webkit-slider-thumb {
+  appearance:none; width:12px; height:28px; background:var(--cursor);
+  clip-path:polygon(0 0,100% 0,100% 4px,8px 8px,8px 100%,4px 100%,4px 8px,0 4px);
+}
+.ts-scrub input:disabled { cursor:default; }
+.ts-scrub input:focus-visible { outline:none; }
+.ts-scrub:has(input:focus-visible) { outline:1px solid var(--cursor); outline-offset:2px; }
+.cue-sample { display:flex; gap:10px; align-items:baseline; margin-top:4px; }
+.cue-sample time { color:var(--cursor); font:600 12px/1.5 var(--mono); }
+.ts-line { font-size:11px; line-height:1.65; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--deck-text); }
+.ts-line[dir] { unicode-bidi:plaintext; }
+
+body:has(dialog#exportDialog[open]) { overflow:hidden; }
+dialog#exportDialog {
+  width:min(430px, 100vw - 16px);
+  max-width:none; max-height:calc(100dvh - 16px); margin:auto;
+  border-radius:15px; background:var(--panel); color:var(--text); padding:0;
+  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  box-shadow:0 15px 50px #070c2047; border:1px solid var(--rule);
+  container-type:inline-size;
+}
+dialog#exportDialog::backdrop { background:#080f1e70; backdrop-filter:blur(3px); }
+#exportClose {
+  background:transparent; color:var(--deck-text); border:0;
+  border-radius:50%; display:grid; place-items:center; margin:-3px -4px -3px 0; width:28px; height:28px;
+}
+#exportClose:hover { background:var(--wash); }
+#exportDialog button:focus-visible { outline:2px solid var(--detail); outline-offset:-2px; }
+.format-body { padding:0 14px 12px; container-type:inline-size; min-width:0; }
+.format-set {
+  display:grid; grid-template-columns:56px minmax(0,1fr);
+  align-items:stretch; padding:4px 0; border-bottom:1px solid var(--border);
+}
+.format-set h3 {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding-right:10px; gap:4px; margin:6px 0;
+  border-inline-end:1px solid var(--rule); color:var(--muted);
+  font-size:10.5px; font-weight:650; line-height:1.35;
+}
+.format-set h3 svg { color:var(--detail); width:18px; height:18px; }
+.format-set button {
+  color:var(--text); border:0; min-height:37px; background:none;
+  padding:7px 3px 7px 12px; display:grid; width:100%; text-align:left;
+  grid-template-columns: minmax(73px, .85fr) minmax(0, 1.15fr) 16px;
+  align-items:center; gap:4px; border-radius:6px; line-height:1.4;
+}
+.format-set button b { font-weight:650; font-size:12px; }
+.format-set button small { font-size:10.5px; color:var(--muted); overflow-wrap:anywhere; }
+.format-set button svg { color:var(--muted); width:15px; height:15px; }
+.format-set button:is(:hover, :focus-visible):not(:disabled) { background:var(--wash); }
+.format-set button:is(:hover, :focus-visible):not(:disabled) :is(b, svg) { color:var(--detail); }
+.format-set button:active:not(:disabled) { background:var(--panel-2); }
+.export-meta {
+  display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; justify-content:space-between;
+  font-size:10.5px; color:var(--muted); margin-top:10px;
+}
+.export-local { display:inline-flex; gap:5px; align-items:center; }
+.export-local svg { width:13px; height:13px; }
+#exportTiming, #exportError { font-size:10.5px; line-height:1.55; margin:6px 0 0; color:var(--muted); }
+#exportError { color:var(--error); }
+@container (max-width:278px) {
+  .format-set { grid-template-columns:47px minmax(0,1fr); }
+  .format-set h3 { padding-right:4px; font-size:10px; }
+  .format-set button { padding:5px 2px 5px 8px; gap:2px; grid-template-columns: minmax(66px,.85fr) minmax(0,1fr) 14px; }
+  .format-set button b { font-size:11px; }
+  .format-set button small { font-size:10px; }
+}
+@container (max-width:226px) {
+  .format-set button { grid-template-columns:1fr 16px; }
+  .format-set button small { grid-area:2/1; }
+  .format-set button svg { grid-area:1/2/3/3; }
+}
+@media (max-height:620px) {
+  dialog .cue-head { padding:10px 14px; }
+  dialog #exportTitle { margin-block:4px; }
+  dialog .format-set { padding-block:3px; }
+  dialog .format-set button { min-height:35px; padding-block:5px; }
+  dialog .format-body { padding-bottom:9px; }
+  dialog .export-meta { margin-top:7px; }
+}
+@container (min-width:360px) {
+  .format-set { grid-template-columns:70px minmax(0,1fr); }
+  .format-set h3 { font-size:12px; padding-right:15px; }
+  .format-set button { min-height:45px; padding:10px 6px 10px 19px; grid-template-columns: .8fr 1.2fr 18px; }
+  .format-set button b { font-size:14px; }
+  .format-set button small { font-size:12px; }
+  .format-set button svg { width:17px; height:17px; }
+}

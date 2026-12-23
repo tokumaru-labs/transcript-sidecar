@@ -42,6 +42,7 @@ const initialAcquisitionEvents = [
   'fetch:page:web:vtt',
   'execute:page-timed-text:web:original',
   'fetch:page:web:original',
+  'execute:player-request',
   'execute:silent-panel-metadata',
   'execute:alternate-player',
   'fetch:page:alternate-player'
@@ -211,7 +212,12 @@ async function runLoadScenario(mode) {
           return [{ result: { cues: [], diagnostics: [] } }];
         }
 
-        if (args.length === 1) {
+        if (args.length === 1 && typeof args[0] === 'object') {
+          assert.equal(args[0].videoId, VIDEO_ID);
+          assert.equal(args[0].trackIdentity, selectedTrack.trackIdentity);
+          assert.equal(args[0].enableCc, false);
+          events.push('execute:player-request');
+        } else if (args.length === 1) {
           events.push('execute:silent-panel-metadata');
         } else if (typeof args[1] === 'object') {
           events.push('execute:alternate-player');
@@ -277,7 +283,7 @@ test('xpe fallback executes the real loadCaptionTrack alternate-player path', as
 
     assert.equal(result.method, 'alternate-player-timed-text');
     assert.equal(result.cues.length, 2);
-    assert.deepEqual(result.diagnostics.slice(0, 10), [
+    assert.deepEqual(result.diagnostics.slice(0, 12), [
       'extension:json3 HTTP 200 0B 0 cues',
       'extension:srv3 HTTP 200 0B 0 cues',
       'extension:vtt HTTP 200 0B 0 cues',
@@ -286,6 +292,8 @@ test('xpe fallback executes the real loadCaptionTrack alternate-player path', as
       'page:srv3 HTTP 200 0B 0 cues',
       'page:vtt HTTP 200 0B 0 cues',
       'page:original HTTP 200 0B 0 cues',
+      'player-request:HTTP 0 0B 0 cues',
+      'player-request:player-request-selection-unavailable',
       'silent-panel:metadata-unavailable HTTP 0 0B 0 cues',
       'silent-panel:error transcript panel request metadata unavailable'
     ]);

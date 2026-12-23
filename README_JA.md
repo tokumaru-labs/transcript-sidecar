@@ -4,14 +4,16 @@
 
 YouTube動画の文字起こし(トランスクリプト)をコピー・整形・エクスポートするための、プライバシー重視の小さなManifest V3 Chrome拡張機能です。
 
-**現在のバージョン: 0.4.2**
+**現在のバージョン: 0.7.0**
 **発行者: Tokumaru Labs**
 
 > アカウント登録不要。トラッキングなし。広告なし。開発者運営の文字起こしサーバーもありません。
 
 ## 機能
 
-- Chromeのサイドパネルで開く
+- サイドパネルと移動できるフローティングパネルで字幕を検索。配色は自動、Dark、Editorialから選べます。
+- 「全形式」で全文をテキスト、Markdown、Obsidian用ノート、Word、PDF（印刷画面から保存）、CSV、SRT、WebVTT、JSONに書き出せます。字幕の終了時刻が不明な場合、次の開始時刻か3秒後で補います。
+- 公開チャンネルや再生リストを開き、必要な動画を選んでZIPで保存できます。タイトル検索だけでは選択は変わりません。「一致分だけ選択」で検索結果に絞れます。
 - **日本語・英語の表示切り替え**に対応(ヘッダーの**JP** / **EN**からいつでも変更可能)
 - 現在再生中のYouTube動画から利用可能な字幕トラックを読み取る
 - ワンクリックの**全文コピー**(字幕特有の不自然な改行を除去)
@@ -26,6 +28,12 @@ YouTube動画の文字起こし(トランスクリプト)をコピー・整形�
 - 広告なし
 - 開発者運営のバックエンドサーバーなし
 - サードパーティのランタイムJavaScript依存なし
+
+## 一括保存の使い方
+
+YouTubeの公開チャンネルか再生リストでパネルを開きます。別のページに移った場合は再読み込みしてください。一覧の続きを読み込んでから動画を選択します。PDF以外の8形式から1つを選び、表示された本数を確認して保存します。処理中はYouTubeのタブとパネルを開いたままにしてください。
+
+ログイン情報を使わずに公開されている標準字幕を1本ずつ取得します。字幕がない動画や、認証が必要な動画は取得できません。ZIPには選んだ動画の一覧と結果レポートも入ります。中止して取得済みの分を保存できます。大きな一覧はメモリ使用量を抑えるため、何回かに分けてください。利用権限のあるコンテンツでご使用ください。
 
 ## v0.4.0での変更点
 
@@ -85,7 +93,7 @@ YouTube動画の文字起こし(トランスクリプト)をコピー・整形�
 
 `<all_urls>`のような広範な権限は要求していません。
 
-この拡張機能は、現在再生中のYouTube動画に紐づく字幕リソースを取得します。文字起こしテキストが開発者運営のアプリケーションサーバーへ送信されることはありません。
+この拡張機能は、表示中または一括保存で選択した動画の字幕と公開一覧をYouTubeから取得します。文字起こしテキストが開発者運営のアプリケーションサーバーへ送信されることはありません。
 
 プライバシーポリシーの全文は[PRIVACY.md](PRIVACY.md)を参照してください。
 
@@ -95,7 +103,7 @@ YouTube動画の文字起こし(トランスクリプト)をコピー・整形�
 2. Chromeで`chrome://extensions/`を開く。
 3. **デベロッパーモード**をONにする。
 4. **パッケージ化されていない拡張機能を読み込む**をクリックする。
-5. 展開した`transcript-sidecar-v0.4.2`フォルダを選択する。
+5. 展開した`transcript-sidecar-v0.7.0`フォルダを選択する。
 6. 字幕のあるYouTube動画を開く。
 7. **Transcript Sidecar**拡張機能のアイコンをクリックする。
 8. 表示言語を変えたい場合は、ヘッダーの**JP** / **EN**を選択する。
@@ -119,49 +127,13 @@ YouTube動画の文字起こし(トランスクリプト)をコピー・整形�
 
 動画タイトル、元URL、字幕トラック情報、および段落整形済みの読みやすい文字起こしを含みます。
 
-## プロジェクト構成
+## 開発とテスト
 
-```text
-Transcript Sidecar
-├─ manifest.json
-├─ background.js
-├─ sidepanel.html
-├─ sidepanel.css
-├─ src/
-│  ├─ app.js              # application flow and event wiring
-│  ├─ captions.js         # caption-loading fallback strategy
-│  ├─ caption-parsers.js  # JSON3 / XML / WebVTT parsers
-│  ├─ youtube.js          # isolated YouTube page interactions
-│  ├─ text.js             # normalization and export formatting
-│  ├─ i18n.js             # ja/en UI dictionaries and language selection
-│  ├─ ui.js               # DOM rendering and status/toast helpers
-│  └─ files.js            # clipboard and download helpers
-├─ icons/
-├─ README.md
-├─ PRIVACY.md
-├─ CHANGELOG.md
-├─ CONTRIBUTING.md
-├─ SECURITY.md
-├─ STORE_LISTING.md
-├─ RELEASE_CHECKLIST.md
-├─ LICENSE
-├─ TRADEMARKS.md
-└─ .editorconfig
-```
+拡張本体のビルドや追加パッケージは不要です。公開用のコードはルートと `src/`、言語ファイルは `_locales/`、アイコンは `icons/` にあります。Node.js 22以降で `npm test` を実行できます。ブラウザテストはesbuildとPlaywrightのChromiumを用意して `npm run smoke` で実行します。必要なら `ESBUILD_PATH`、`PLAYWRIGHT_PATH`、展開済みZIPの `EXTENSION_ROOT` を指定できます。`demo/` と `tests/` は配布ZIPに含めません。
 
-この拡張機能には意図的に**ビルドステップがなく**、**npm依存関係もありません**。ソースフォルダをそのままChromeに読み込めるため、コードの監査がしやすくなっています。
+## 動画1本の字幕取得
 
-## 字幕取得戦略
-
-この拡張機能は、以下の方法を順番に試行します。
-
-1. 拡張機能のコンテキストから、YouTubeのtimed-textエンドポイントを利用(`json3`、XML/SRV、WebVTT)
-2. 同じtimed-textリクエストを、YouTubeページのコンテキストから実行
-3. 現在の動画ページにすでに存在するrequest metadataから、YouTubeの文字起こしパネル用データをsilent取得
-4. ユーザーがすでに開いているレガシー文字起こしパネルを読み取り専用で確認
-5. レガシーな`ytd-transcript-*`マークアップに依存しない、ユーザーがすでに開いている表示中の文字起こしパネルの読み取り専用スキャン
-
-この多段階のアプローチを採用しているのは、YouTube内部の字幕まわりの挙動が動画ごとに異なり、また時間の経過とともに変化しうるためです。
+拡張とページからの字幕リクエスト、プレーヤーによる一致するリクエスト、YouTubeの文字起こしデータなどを順に試します。既に開いている文字起こしパネルから読み取ることもあります。自動CC復旧は任意です。オンにすると、通常の取得に失敗した場合に限りCCをオンにして再試行します。取得後にCCを戻す設定もあります。詳しくは[プライバシーポリシー](PRIVACY.md)をご覧ください。
 
 ## 現在の制限事項
 

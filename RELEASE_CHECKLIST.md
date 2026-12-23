@@ -1,6 +1,6 @@
-# Public release checklist — v0.4.2
+# Public release checklist — v0.7.0
 
-The approved release-package version is `0.4.2`. Publication remains separately approval-gated.
+Run the checks below against the release commit. Verify the current store version before uploading.
 
 ## Code
 
@@ -13,7 +13,11 @@ The approved release-package version is `0.4.2`. Publication remains separately 
 - [x] Readable paragraph copy
 - [x] Timestamped copy
 - [x] Markdown copy
-- [x] TXT / MD download
+- [x] TXT / MD quick downloads and nine single-video output choices, including PDF via print
+- [x] System, Dark and Editorial themes
+- [x] Floating mode, search and optional CC recovery controls
+- [x] Public channel / playlist selection, partial ZIP export and results
+- [x] No new permissions compared with the published 0.6.3 package
 - [x] Click timestamp to seek
 - [x] Duplicate-transcript safeguards
 - [x] JP / EN Side Panel UI and persisted language choice

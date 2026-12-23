@@ -5,18 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transcript Sidecar</title>
   <link rel="stylesheet" href="sidepanel.css">
+  <link rel="stylesheet" href="export.css">
+  <link rel="stylesheet" href="bulk.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body hidden>
   <main class="app">
     <header class="header">
       <div>
         <div class="brand-row">
+          <span class="sidecar-mark" aria-hidden="true"></span>
           <h1>Transcript Sidecar</h1>
-          <span class="privacy-badge">LOCAL</span>
         </div>
-        <p class="subtitle" data-i18n="app.tagline">YouTube字幕を、すぐコピー。</p>
       </div>
       <div class="header-actions">
+        <label class="theme-picker">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="theme-system" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 13v4m-5 0h10"/>
+            <path class="theme-dark" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/>
+            <path class="theme-editorial" d="M4 20 12 3l8 17m-13-6h10M2 20h5m9 0h6m-10-16 7 16"/>
+          </svg>
+          <select id="themeSelect" aria-label="配色" title="配色を選択（自動はシステムの明暗設定に合わせます）" data-i18n-aria-label="header.theme" data-i18n-title="header.themeTip">
+            <option value="system" data-i18n="header.system">自動</option>
+            <option value="dark">Dark</option>
+            <option value="editorial">Editorial</option>
+          </select>
+        </label>
         <div id="languageToggle" class="lang-toggle" role="group" data-i18n-aria-label="header.languageGroup" aria-label="表示言語">
           <button id="langJaButton" class="lang-button" type="button" data-lang="ja" aria-pressed="false" data-i18n-selected="header.jaSelected" data-i18n-unselected="header.switchToJa" title="日本語に切り替え" aria-label="日本語に切り替え">JP</button>
           <button id="langEnButton" class="lang-button" type="button" data-lang="en" aria-pressed="false" data-i18n-selected="header.enSelected" data-i18n-unselected="header.switchToEn" title="英語に切り替え" aria-label="英語に切り替え">EN</button>
@@ -25,9 +39,12 @@
       </div>
     </header>
     <div class="display-bar">
+      <span class="privacy-badge">LOCAL</span>
+      <button id="bulkSwitch" type="button" hidden></button>
       <button id="switchDisplay" type="button" data-i18n="display.float">フローティングで開く</button>
     </div>
 
+    <section id="bulkPanel" hidden></section>
     <section id="statusCard" class="status-card" aria-live="polite">
       <div id="statusSpinner" class="spinner" hidden></div>
       <p id="statusText" data-i18n="status.idle">YouTube動画を開いて、拡張機能アイコンを押してください。</p>
@@ -40,13 +57,15 @@
     </details>
 
     <section id="content" hidden>
-      <div class="video-card">
+      <div class="video-card ts-deck">
         <p id="videoTitle" class="video-title"></p>
         <a id="videoUrl" class="video-url" href="#" target="_blank" rel="noreferrer"></a>
       </div>
 
-      <label class="field-label" for="trackSelect" data-i18n="field.captions">字幕</label>
+      <div class="track-row">
+        <label class="field-label" for="trackSelect" data-i18n="field.captions">字幕</label>
       <select id="trackSelect" class="track-select"></select>
+      </div>
 
       <label class="auto-cc">
         <input type="checkbox" id="autoCc">
@@ -58,24 +77,33 @@
         <span data-i18n="field.restoreCc">自動でオンにしたCCを取得後にオフに戻す</span>
       </label>
 
-      <button id="copyPlainButton" class="primary-button" type="button">
-        <span class="button-icon">📋</span>
-        <span data-i18n="button.copyPlain">全文をコピー</span>
-      </button>
+      <div class="primary-actions">
+        <button id="copyPlainButton" class="primary-button" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v13H9zM5 16H3V3h11v2"/></svg>
+          <span data-i18n="button.copyPlain">全文をコピー</span>
+        </button>
 
-      <button id="copyReadableButton" class="readable-button" type="button">
-        <span class="button-icon">✨</span>
-        <span class="button-copy">
-          <strong data-i18n="button.copyReadable">読みやすくコピー</strong>
-          <small data-i18n="button.copyReadableHint">内容は変えず、段落だけ整えます</small>
-        </span>
-      </button>
+        <button id="copyReadableButton" class="readable-button" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 10h12M3 15h18M3 20h9"/></svg>
+          <span class="button-copy">
+            <strong data-i18n="button.copyReadable">読みやすくコピー</strong>
+            <small data-i18n="button.copyReadableHint">内容は変えず、段落だけ整えます</small>
+          </span>
+        </button>
+      </div>
 
       <div class="button-grid">
-        <button id="copyTimestampButton" class="secondary-button" type="button"><span aria-hidden="true">⏱</span> <span data-i18n="button.copyTimestamp">時刻付きコピー</span></button>
-        <button id="copyMarkdownButton" class="secondary-button" type="button"><span aria-hidden="true">#</span> <span data-i18n="button.copyMarkdown">Markdownコピー</span></button>
-        <button id="downloadTxtButton" class="secondary-button" type="button"><span aria-hidden="true">↓</span> <span data-i18n="button.saveTxt">TXT保存</span></button>
-        <button id="downloadMarkdownButton" class="secondary-button" type="button"><span aria-hidden="true">↓</span> <span data-i18n="button.saveMd">MD保存</span></button>
+        <button id="copyTimestampButton" class="secondary-button" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2"/></svg> <span data-i18n="button.copyTimestamp">時刻付きコピー</span></button>
+        <button id="copyMarkdownButton" class="secondary-button" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L6 21M18 3l-4 18M4 8h17M3 16h17"/></svg> <span data-i18n="button.copyMarkdown">Markdownコピー</span></button>
+      </div>
+
+      <div class="save-grid">
+        <button id="downloadTxtButton" class="secondary-button" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> <span data-i18n="button.saveTxt">TXT保存</span></button>
+        <button id="downloadMarkdownButton" class="secondary-button" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> <span data-i18n="button.saveMd">MD保存</span></button>
+        <button id="exportButton" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="exportDialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6M18 12v9m-3-3 3 3 3-3"/></svg>
+          <span data-i18n="export.open">全形式</span>
+        </button>
       </div>
 
       <div class="transcript-header">
@@ -97,6 +125,62 @@
     </footer>
   </main>
 
+  <dialog id="exportDialog" aria-labelledby="exportHeading" aria-describedby="exportTitle exportCount">
+    <header class="ts-deck cue-head">
+      <div class="deck-cap">
+        <h2 id="exportHeading" data-i18n="export.heading">保存形式を選ぶ</h2>
+        <span id="exportCount"></span>
+        <button type="button" id="exportClose" data-i18n-aria-label="display.close" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+      <p id="exportTitle" dir="auto"></p>
+      <div id="cueTape">
+        <div class="ts-scrub">
+          <div class="ts-track" aria-hidden="true"></div>
+          <input type="range" min="0" max="0" value="0" step="1" data-i18n-aria-label="export.preview" aria-label="字幕のプレビュー" data-i18n-title="export.previewHint" title="左右に動かすと別の字幕を確認できます">
+        </div>
+        <div class="cue-sample"><time></time><span class="ts-line" dir="auto"></span></div>
+      </div>
+    </header>
+    <div class="format-body">
+      <div class="format-groups">
+        <section class="format-set" aria-labelledby="group-document">
+          <h3 id="group-document"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1-1h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z M14 3v6h5 M9 13h6 M9 17h4"/></svg><span data-i18n="export.document">文書</span></h3>
+          <div>
+            <button type="button" data-format="txt"><b data-i18n="export.text">テキスト</b><small data-i18n="export.txt">読みやすい段落</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button type="button" data-format="docx"><b>Word</b><small data-i18n="export.docx">編集用の文書</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button type="button" data-format="pdf"><b>PDF</b><small data-i18n="export.pdf">印刷から保存</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6 M7 17H4V9h16v8h-3 M7 14h10v7H7z M17 11h.2"/></svg></button>
+          </div>
+        </section>
+        <section class="format-set" aria-labelledby="group-notes">
+          <h3 id="group-notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M4 18a2 2 0 0 1 2-2h13 M10 4v7l2.5-2 2.5 2V4"/></svg><span data-i18n="export.notes">ノート</span></h3>
+          <div>
+            <button type="button" data-format="obsidian"><b>Obsidian</b><small data-i18n="export.obsidian">時刻リンク付き</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button type="button" data-format="md"><b>Markdown</b><small data-i18n="export.md">見出しと時刻</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+          </div>
+        </section>
+        <section class="format-set" aria-labelledby="group-subs">
+          <h3 id="group-subs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M7 12h2m3 0h5 M7 16h6m3 0h1"/></svg><span data-i18n="export.subs">字幕</span></h3>
+          <div>
+            <button type="button" data-format="vtt"><b>WebVTT</b><small data-i18n="export.vtt">Web用の字幕</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button type="button" data-format="srt"><b>SRT</b><small data-i18n="export.srt">動画編集用の字幕</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+          </div>
+        </section>
+        <section class="format-set" aria-labelledby="group-data">
+          <h3 id="group-data"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg><span data-i18n="export.data">データ</span></h3>
+          <div>
+            <button type="button" data-format="json"><b>JSON</b><small data-i18n="export.json">時刻と本文</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button type="button" data-format="csv"><b>CSV</b><small data-i18n="export.csv">字幕ごとに1行</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+          </div>
+        </section>
+      </div>
+      <div class="export-meta">
+        <span class="export-local"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10V7a5 5 0 1 1 10 0v3M5 10h14v11H5z M12 14v3"/></svg><span data-i18n="export.local">端末内で処理</span></span>
+        <span data-i18n="export.scope">保存対象は全字幕</span>
+      </div>
+      <p id="exportTiming" hidden data-i18n="export.timing"></p>
+      <p id="exportError" hidden role="alert"></p>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="src/app.js"></script>
 </body>

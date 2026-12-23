@@ -1,4 +1,8 @@
 import { initializeDisplay } from './display.js';
+import { bindExportDialog } from './export-dialog.js';
+import { createBulkView } from './bulk-view.js';
+import { bulkText } from './bulk-labels.js';
+import { collectionTarget } from './bulk-youtube.js';
 import { chooseCaption } from './caption-selection.js';
 import { loadCaptionTrack } from './captions.js';
 import { copyText, downloadTextFile, safeFilename } from './files.js';
@@ -45,6 +49,28 @@ const state = {
 
 initializeUi();
 const ui = getUiElements();
+const batchRoot = document.getElementById('bulkPanel');
+const batchSwitch = document.getElementById('bulkSwitch');
+let batchTarget = null;
+const batch = createBulkView(batchRoot, {
+  busyChanged(busy) {
+    batchSwitch.disabled = ui.refreshButton.disabled = busy;
+    document.getElementById('switchDisplay').disabled = busy;
+  }
+});
+
+function refreshBatchText() {
+  batchSwitch.textContent = bulkText(batchRoot.hidden ? 'open' : 'back');
+  batch.translate();
+}
+
+function showCollection() {
+  clearDiagnostics();
+  setContentVisible(false);
+  ui.statusCard.hidden = true;
+  batch.open({ ...batchTarget, tabId: state.tabId });
+  refreshBatchText();
+}
 
 const display = await initializeDisplay(loadCurrentVideo, key => showToast({ key })).catch(() => null);
 if (display) {
@@ -80,6 +106,14 @@ function setupAutoCc() {
 }
 
 function bindEvents() {
+  batchSwitch.addEventListener('click', () => {
+    if (batch.busy || !batchTarget) return;
+    if (batchRoot.hidden) showCollection();
+    else loadCurrentVideo();
+  });
+  document.getElementById('languageToggle').addEventListener('click', refreshBatchText);
+  window.addEventListener('pagehide', () => batch.reset());
+  bindExportDialog(ui, state, showToast);
   ui.refreshButton.addEventListener('click', loadCurrentVideo);
 
   ui.trackSelect.addEventListener('change', async () => {
@@ -145,6 +179,11 @@ function bindEvents() {
 }
 
 async function loadCurrentVideo() {
+  if (batch.busy) return;
+  batch.reset();
+  batchTarget = null;
+  batchSwitch.hidden = true;
+  ui.statusCard.hidden = false;
   const loadGeneration = beginLoad(state);
 
   try {
@@ -167,6 +206,13 @@ async function loadCurrentVideo() {
       throw createUiError('error.noMetadata');
     }
 
+    batchTarget = collectionTarget(metadata.url);
+    if (batchTarget && !metadata.isYouTubeVideo) {
+      showCollection();
+      return;
+    }
+    batchSwitch.hidden = !batchTarget;
+    if (batchTarget) refreshBatchText();
     if (!metadata.isYouTubeVideo) {
       throw createUiError('error.notYouTube');
     }

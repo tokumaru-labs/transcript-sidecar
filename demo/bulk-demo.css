@@ -1,0 +1,10 @@
+.local-controls { display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.local-controls #import { color:var(--text); border:1px solid var(--border); padding:7px 11px; border-radius:8px; background:var(--panel); }
+.local-controls #import:hover { color:var(--detail); }
+.demo-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 3px 12px; }
+.demo-tools h2 { font-size:16px; margin:0; }
+#bulkPanel.bulk-view { border:0; }
+@media (max-width:560px) {
+  .local-controls { gap:10px; }
+  .demo-tools h2 { font-size:14px; }
+}

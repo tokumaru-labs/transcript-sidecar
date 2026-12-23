@@ -18,3 +18,8 @@ Desktop.ini
 *.tmp
 *.bak
 node_modules/
+
+
+# Standalone demo builds
+demo/書き出しを試す.html
+demo/一括保存を試す.html

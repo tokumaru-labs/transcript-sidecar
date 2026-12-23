@@ -1,5 +1,6 @@
 import { openFloating, supportsFloating } from './floating-host.js';
 import { translate } from './i18n.js';
+import { bindTheme } from './theme.js';
 
 const positionKey = 'transcriptSidecar.floatingPosition';
 
@@ -41,6 +42,7 @@ export async function initializeDisplay(reload, showError) {
   if (!floating && (tab || location.hash)) return null;
   if (floating && (!tab?.id || !location.hash)) return null;
   const port = floating ? await connectHost(tab.id, reload) : null;
+  bindTheme(theme => port?.postMessage({ type: 'theme', theme }));
 
   const switcher = document.getElementById('switchDisplay');
   if (floating) {

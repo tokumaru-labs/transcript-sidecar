@@ -1,159 +1,81 @@
-# Chrome Web Store submission notes — Transcript Sidecar v0.4.1
+# Transcript Sidecar 0.7.0
 
-Current released runtime: **0.4.0**. The approved upload package prepared from this branch is **0.4.1**.
+Tokumaru Labs · [Chrome Web Store](https://chromewebstore.google.com/detail/flkfcafidkoihgaikkihnaggophndgng)
 
-This file is publisher material only and is not required at runtime. Do not submit or publish from this branch.
+The short summaries live in `_locales/en/messages.json` and `_locales/ja/messages.json`.
 
-## Product name
+## English
 
-Transcript Sidecar
+Transcript Sidecar lets you read and save captions that YouTube makes available. Open it beside a video in Chrome’s Side Panel or use a movable floating panel.
 
-## Publisher
+Find a passage
+• Search across caption breaks and see the surrounding lines.
+• Click a timestamp to play that part of the video.
+• Switch between available caption tracks. Copy the full text, readable paragraphs, timestamped lines or Markdown.
 
-Tokumaru Labs
+Save one transcript
+Choose All formats to preview a passage and save the entire selected track. Choose plain text, Markdown, an Obsidian note with timestamp links, Word (.docx), CSV, SRT, WebVTT or JSON. For PDF, use Save as PDF in the print dialog. Subtitle end times may be inferred when YouTube supplies only start times.
 
-## Short description — Japanese (`ja`, 75 characters)
+Save a selection as a ZIP
+Open a public YouTube playlist or channel, then open or refresh Transcript Sidecar. Select the videos you want. Searching filters the list without changing your selection. Choose Select matches only to export just the search results.
 
-YouTubeの字幕をChromeサイドパネルで表示・コピー・保存。YouTube側の文字起こしパネルを開かず、説明欄をふさぎません。追跡・広告なし。
+Choose one of the eight file formats other than PDF. Keep the panel and YouTube tab open. The extension requests available default captions one video at a time, without using sign-in credentials for bulk requests. You can stop and keep partial results. The ZIP includes a CSV inventory and a report covering the selected videos, including skipped or unavailable items.
 
-## Short description — English (`en`, 126 characters)
+Appearance
+Use the system setting, Dark or Editorial. Switch the interface between English and Japanese.
 
-View, copy, and export YouTube transcripts in Chrome's Side Panel while the video page stays unobstructed. No tracking or ads.
+Privacy and limitations
+YouTube receives requests for lists, video pages and captions. Search, formatting and file creation happen locally. No ads, tracking, external AI or developer-operated transcript server.
 
-Both summaries are packaged as the localized `extensionDescription` value in `_locales/ja/messages.json` and `_locales/en/messages.json`. They are within the Chrome Web Store 132-character item-summary limit.
+Single-video retrieval can use your existing YouTube access. If normal retrieval fails, the extension can retry a matching caption request made by the player. Optional CC recovery can turn captions on and briefly observe matching caption requests. You can choose to turn CC back off after recovery.
 
-## Detailed description — Japanese
+The extension does not transcribe audio or download videos. Captions may be unavailable. Use it only for content you have permission to use.
 
-Transcript Sidecarは、YouTube動画で利用できる字幕をChromeのサイドパネルに表示し、すばやくコピー・保存するためのシンプルなオープンソース拡張機能です。
+## 日本語
 
-字幕の取得中も、YouTube側の文字起こしパネルを開いたり、説明欄を展開・折りたたみしたりしません。動画ページの説明、コメント、関連情報をそのまま使いながら、右側のChromeサイドパネルで文字起こしを読めます。すべてのsilent取得経路が失敗した場合も、YouTubeのUIを操作せず、サイドパネル内で診断情報を表示します。
+Transcript Sidecar は、YouTube が提供する字幕を読み、必要な形で保存できる拡張機能です。Chrome のサイドパネルと、動画ページ上で好きな場所に移動できるフローティングパネルを選べます。
 
-主な機能:
-- Chromeサイドパネルで文字起こしを表示
-- 全文をワンクリックでコピー
-- 字幕特有の細かい改行を除去
-- 内容を変更せず、タイミングと文章量をもとに段落を整える「読みやすくコピー」
-- タイムスタンプ付きコピー
-- 動画タイトル、URL、字幕情報を含むMarkdownコピー
-- TXT / Markdown保存
-- Transcript内の時刻をクリックして動画の該当位置へ移動
-- 複数の字幕トラックから選択
-- 日本語 / 英語の拡張機能UI切り替え
-- 取得に失敗した場合のローカル診断情報
+見たい場面を探す
+・字幕の区切りをまたいで検索し、前後の文章を確認できます。
+・時刻を押すと、その場面から動画を再生できます。
+・利用可能な字幕の言語を切り替え、全文、読みやすい段落、時刻付きの文章、Markdown をコピーできます。
 
-プライバシー:
-- アカウント不要
-- 広告なし
-- Analytics / Trackingなし
-- 文字起こしをTokumaru Labs運営の外部サーバーへ送信しません
-- 実行時の第三者JavaScript依存なし
-- YouTube以外のサイトへのホスト権限なし
+動画1本の字幕を保存する
+「全形式」を開き、目盛りを動かすと時刻と本文を確認できます。保存するのは、選んだ字幕トラックの全文です。
 
-Transcript Sidecarは、現在開いている動画に関連するYouTubeの字幕リソースだけを取得します。YouTube側で字幕が提供されている動画が対象であり、音声そのものをAIで文字起こしする機能は含まれていません。
+テキスト、Markdown、時刻リンク付きの Obsidian 用ノート、Word（.docx）、CSV、SRT、WebVTT、JSON に対応しています。PDF は印刷画面で「PDF に保存」を選びます。字幕の終了時刻がない場合は次の字幕の開始時刻などから補います。
 
-Open source by Tokumaru Labs.
+チャンネルや再生リストから選んで一括保存する
+公開チャンネルや再生リストを開いて、拡張機能を起動するか再読み込みします。タイトル検索だけでは選択状態は変わりません。検索結果だけを保存したいときは「一致分だけ選択」を押します。
 
-## Detailed description — English
+PDF 以外の8形式から1つ選んで、ZIP で保存できます。一括保存ではログイン情報を使わず、公開動画の標準の字幕を1本ずつ取得します。処理中はパネルと YouTube のタブを開いたままにしてください。途中で止めても取得済みの分を保存できます。ZIP には、取得できなかった動画も含む選択一覧の CSV と結果レポートが入ります。
 
-Transcript Sidecar is a small open-source Chrome extension for viewing, copying, and saving the captions available for the current YouTube video in Chrome's Side Panel.
+表示設定
+配色は自動、Dark、Editorial から選べます。表示言語は日本語と英語に対応しています。
 
-Transcript acquisition does not open or close YouTube's own transcript panel and does not expand or collapse the video description. You can keep the description, comments, and related page information usable while reading the transcript in the Side Panel on the right. If every silent retrieval route fails, the extension leaves the YouTube UI untouched and shows local capture diagnostics in the Side Panel.
+プライバシーと制限
+動画一覧や字幕の取得時に YouTube と通信します。検索、整形、ファイル作成は端末内で行います。広告やトラッキングはなく、字幕を開発者のサーバーや外部 AI に送信しません。
 
-Main features:
-- View the transcript in Chrome's Side Panel
-- Copy the full transcript in one click
-- Remove artificial caption-segment line breaks
-- Copy readable paragraphs without rewriting the caption wording
-- Copy with timestamps
-- Copy Markdown with the video title, URL, and caption details
-- Save TXT and Markdown files
-- Click a transcript timestamp to seek the video
-- Choose from multiple caption tracks
-- Switch the extension interface between Japanese and English
-- View local capture diagnostics when loading fails
+動画1本の字幕取得には、利用者自身の YouTube の視聴権限が必要です。通常の取得に失敗したときは、動画と選択した字幕に一致するプレーヤーの字幕リクエストを再利用する場合があります。任意の自動復旧を有効にすると、CC をオンにして字幕リクエストを一時的に確認します。復旧後に CC を戻す設定も選べます。
 
-Privacy:
-- No account
-- No ads
-- No analytics or tracking
-- Transcript text is not sent to a Tokumaru Labs-operated server
-- No third-party runtime JavaScript dependencies
-- No host permissions outside YouTube
+音声の文字起こしや動画本体のダウンロードは行いません。字幕を取得できない動画もあります。利用する権利や許可のあるコンテンツでお使いください。
 
-Transcript Sidecar retrieves only YouTube-owned caption resources associated with the video currently open in the browser. It supports videos for which YouTube provides captions and does not transcribe audio with AI.
+## 単一用途の説明
 
-Open source by Tokumaru Labs.
+YouTubeが提供する字幕をサイドパネルまたはフローティングパネルで閲覧、検索、コピーし、選んだ字幕を端末に保存できるようにします。動画1本の書き出しと、公開チャンネルや再生リストで選択した動画の字幕をまとめるZIP保存に対応します。
 
-## Single purpose description
+## scripting
 
-YouTube動画で利用可能な字幕を取得してChromeのサイドパネルに表示し、ユーザーがテキスト、読みやすい段落、タイムスタンプ付きテキスト、Markdownとしてコピーまたはローカル保存できるようにすること。字幕取得のためにYouTubeページの説明欄や文字起こしパネルの開閉状態は変更しません。
+YouTubeの対象ページで、現在の動画、字幕トラック、チャンネル、再生リストの情報を読み取り、字幕の取得、フローティング表示、選択した時刻への移動を行います。公開一覧の続きや選択した動画の文字起こしをYouTubeに要求する際にも使用します。単体の字幕取得に失敗したときは動画と字幕トラックが一致するプレーヤーの字幕リクエストを再利用します。利用者が有効にした場合のみ自動復旧でCCをオンにして字幕リクエストを一時的に確認し、設定に従ってCCを戻します。操作履歴として保存せず、開発者や外部AIに送信しません。
 
-## Permission justification: `sidePanel`
+## sidePanel
 
-YouTube動画の字幕一覧、字幕本文、コピー・保存操作をChromeのサイドパネル内に表示するために使用します。
+YouTubeを開いたまま、Chromeのサイドパネルで字幕の閲覧、検索、コピー、書き出しと、一括保存の動画選択、進行状況、取得結果の確認を行うために使用します。
 
-## Permission justification: `scripting`
+## YouTube のホスト権限
 
-現在開いている対応YouTube動画ページから、その動画のタイトル、URL、字幕トラック、およびYouTubeが同ページに提供した字幕取得情報を読み取り、Transcript内の時刻をクリックした際に動画の再生位置を変更するために使用します。字幕取得のためにYouTubeページのボタンはクリックしません。
+youtube.com、www.youtube.com、m.youtube.comの対象ページとYouTubeの字幕リソースにアクセスするために必要です。単体では視聴中の動画と選択した字幕を確認し、利用者自身の視聴権限を使います。公開チャンネルや再生リストでは動画一覧を取得し、一括保存の開始後に選択した公開動画のページと標準字幕をログイン情報なしで順に要求します。動画情報、字幕、選択状況は端末内で処理し、開発者サーバーや第三者の文字起こしサービスに送信しません。全サイトへのアクセスや常時のバックグラウンド監視は行いません。
 
-## Host permission justification: YouTube domains
+## Data handling
 
-拡張機能の単一目的であるYouTube字幕の取得・表示に必要なページ情報と、現在の動画に関連するYouTube所有の字幕リソースへアクセスするため、YouTubeドメインのみに限定して使用します。`<all_urls>` は要求しません。
-
-## Remote code declaration
-
-No. The extension does not load or execute remotely hosted JavaScript or WebAssembly. All executable extension code is packaged with the extension.
-
-## Data-use disclosure draft
-
-The extension does not intentionally collect or transmit personal information to Tokumaru Labs. Transcript text is processed in the user's browser and is not sent to a developer-operated application server. The extension necessarily communicates with YouTube-owned resources associated with the currently opened YouTube video to retrieve caption data. It adds no analytics, telemetry, advertising, or third-party transcript service.
-
-Before any submission, compare the current Developer Dashboard checkboxes with `PRIVACY.md`, `manifest.json`, and the final release diff.
-
-## Privacy policy URL
-
-Use the stable public repository URL for `PRIVACY.md`:
-
-`https://github.com/tokumaru-labs/transcript-sidecar/blob/main/PRIVACY.md`
-
-Verify that the file is public and current immediately before entering the URL in the Developer Dashboard.
-
-## Repository-side localization
-
-- `_locales/en/messages.json` provides the English item summary and extension metadata.
-- `_locales/ja/messages.json` provides the Japanese item summary and extension metadata.
-- `manifest.json` declares `default_locale: "en"` and references the localized metadata keys.
-- The Side Panel's existing JP / EN runtime switch remains implemented separately in `src/i18n.js`.
-
-## Manual Chrome Web Store Developer Dashboard steps — Toku only
-
-The localized detailed descriptions and localized screenshots are entered manually. Do not perform these steps until the final versioned ZIP has Toku's approval.
-
-1. Upload the approved release ZIP containing `_locales/en` and `_locales/ja`; do not submit it for review yet.
-2. Open the item's **Store listing** tab.
-3. Use the language dropdown at the top of the listing details and select **English (`en`)**.
-4. Paste **Detailed description — English** above into the detailed-description field. Add English localized screenshots or a localized promo video if approved.
-5. Switch the language dropdown to **Japanese (`ja`)**.
-6. Paste **Detailed description — Japanese** above. Add Japanese localized screenshots or a localized promo video if approved.
-7. Confirm that the localized item summaries shown by the package match the two short descriptions above and that the feature set is consistent across both locales.
-8. Save the listing draft. Review any localization-consistency warning; do not dismiss it until the two descriptions have been compared.
-9. Recheck the **Privacy practices** and **Distribution** tabs against the final package.
-10. Stop before **Submit for review**. Submission and publication require Toku's explicit approval.
-
-Chrome's official listing documentation states that the locale dropdown is populated from `_locales/LOCALE_CODE` directories included in the uploaded extension package. It also allows localized descriptions, screenshots, and promo videos; small and marquee promo tiles remain global.
-
-Official reference: https://developer.chrome.com/docs/webstore/cws-dashboard-listing#localize-your-listing
-
-## Store assets still needed
-
-- At least one current 1280x800 screenshot showing the v0.4.1 Side Panel with a loaded transcript while YouTube's own transcript panel remains closed and the description remains usable.
-- Prefer separate Japanese and English localized screenshots when both are available.
-- Review current Chrome Web Store image guidance immediately before upload.
-
-Recommended screenshots:
-1. Side Panel with a transcript loaded beside an unobstructed YouTube page.
-2. The two main copy actions: full text and readable paragraphs.
-3. Timestamped transcript and click-to-seek behavior.
-4. Japanese and English interface variants.
-
-Do not reuse screenshots that show the old auto-opened YouTube transcript panel, errors, or UI that no longer matches the approved release.
+The existing declarations cover web history (YouTube URLs and IDs), user activity (the temporary caption-request check) and website content (lists, titles, timestamps and captions). The extension does not execute remote code. For data flows and local preferences see the [privacy policy](https://github.com/tokumaru-labs/transcript-sidecar/blob/main/PRIVACY.md).

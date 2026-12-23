@@ -35,6 +35,10 @@ export function downloadTextFile(filename, text) {
   if (!text) throw new Error('保存する字幕がありません');
 
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  downloadBlob(filename, blob);
+}
+
+export function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
 

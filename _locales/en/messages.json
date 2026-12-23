@@ -6,7 +6,7 @@
     "message": "Sidecar"
   },
   "extensionDescription": {
-    "message": "View, search, copy, and export YouTube transcripts in Chrome’s Side Panel or a movable floating panel. No tracking or ads."
+    "message": "View, search and copy YouTube captions in the Side Panel or a floating panel. Export one transcript or a selection as a ZIP."
   },
   "extensionActionTitle": {
     "message": "Open Transcript Sidecar"

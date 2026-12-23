@@ -6,7 +6,7 @@
     "message": "Sidecar"
   },
   "extensionDescription": {
-    "message": "YouTubeの字幕をサイドパネルや移動できるフローティングパネルで表示。字幕内検索、コピー、TXT・Markdown保存に対応。追跡・広告なし。"
+    "message": "YouTubeの字幕をサイドパネルや移動できるパネルで検索・コピー。動画1本の書き出しや、チャンネル・再生リストから選んだ字幕のZIP保存に対応。"
   },
   "extensionActionTitle": {
     "message": "Transcript Sidecarを開く"

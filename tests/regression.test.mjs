@@ -17,11 +17,12 @@ const root = new URL('../', import.meta.url);
 
 test('caption acquisition order keeps both timed-text routes first', async () => {
   const source = await readFile(new URL('src/captions.js', root), 'utf8');
-  const start = source.indexOf('export async function loadCaptionTrack');
+  const start = source.indexOf('async function loadCaptionTrackSilently(');
   const acquisition = source.slice(start, source.indexOf('\nasync function ', start));
 
   const extensionIndex = acquisition.indexOf('fetchTimedTextFromExtension');
   const pageIndex = acquisition.indexOf('fetchTimedTextFromPage');
+  const playerIndex = acquisition.indexOf('readPlayerCues');
   const silentIndex = acquisition.indexOf('fetchSilentTranscriptPanelFromPage');
   const alternatePlayerIndex = acquisition.indexOf(
     'fetchAlternatePlayerCaptionFromPage'
@@ -31,7 +32,8 @@ test('caption acquisition order keeps both timed-text routes first', async () =>
 
   assert.ok(extensionIndex >= 0);
   assert.ok(extensionIndex < pageIndex);
-  assert.ok(pageIndex < silentIndex);
+  assert.ok(pageIndex < playerIndex);
+  assert.ok(playerIndex < silentIndex);
   assert.ok(silentIndex < alternatePlayerIndex);
   assert.ok(alternatePlayerIndex < legacyDomIndex);
   assert.ok(legacyDomIndex < modernDomIndex);
@@ -69,7 +71,10 @@ test('manifest permissions remain exactly scoped to YouTube Side Panel use', asy
     'https://youtube.com/*',
     'https://m.youtube.com/*'
   ]);
-  assert.equal(manifest.version, '0.4.2');
+  assert.equal(manifest.version, '0.7.0');
+  assert.deepEqual(manifest.web_accessible_resources, [{
+    resources: ['sidepanel.html'], matches: manifest.host_permissions
+  }]);
   assert.equal(manifest.default_locale, 'en');
   assert.equal(manifest.name, '__MSG_extensionName__');
   assert.equal(manifest.description, '__MSG_extensionDescription__');
