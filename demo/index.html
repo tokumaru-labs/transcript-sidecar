@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>字幕を書き出す ｜ Transcript Sidecar</title>
+  <!-- styles -->
+</head>
+<body>
+  <main class="preview">
+    <!-- mast -->
+    <section class="editor" id="exportDialog">
+      <!-- deck -->
+      <div class="source">
+        <div class="source-heading">
+          <h2>時刻付き字幕</h2>
+          <button type="button" id="example"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 5 17"/></svg>サンプルに戻す</button>
+        </div>
+        <label for="title">動画タイトル</label>
+        <input id="title" type="text" autocomplete="off" placeholder="タイトルを入力" maxlength="500">
+        <label for="source">YouTube の URL <span>（任意）</span></label>
+        <input id="source" type="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false">
+        <label for="captions">字幕 <span>（1行に1件）</span></label>
+        <textarea id="captions" rows="7" spellcheck="false" autocomplete="off" placeholder="[00:00] 字幕を入力"></textarea>
+        <div id="issue" role="alert" hidden></div>
+        <p class="intro">Sidecar の「時刻付きコピー」をそのまま貼り付けられます。</p>
+      </div>
+      <!-- menu -->
+    </section>
+    <footer class="credit"><b>Tokumaru Labs</b><span>入力内容はこのページから外部へ送信しません。</span></footer>
+  </main>
+  <div class="toast" id="result" role="status"></div>
+  <!-- script -->
+</body>
+</html>

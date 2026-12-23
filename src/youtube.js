@@ -32,7 +32,7 @@ export async function readVideoMetadata(tabId) {
   const results = await chrome.scripting.executeScript({
     target: { tabId },
     world: 'MAIN',
-    func: () => {
+    func: async () => {
       const hostname = location.hostname.replace(/^www\./, '');
       const isYouTubeHost = hostname === 'youtube.com' || hostname === 'm.youtube.com';
       const isVideoPath = location.pathname === '/watch'
@@ -48,44 +48,81 @@ export async function readVideoMetadata(tabId) {
         };
       }
 
-      const player = document.getElementById('movie_player');
-      const ytdPlayer = document.querySelector('ytd-player');
-
-      let response = null;
-
-      try {
-        response = player?.getPlayerResponse?.() || null;
-      } catch {
-        response = null;
-      }
-
-      if (!response) {
+      function playerResponse(element) {
         try {
-          response = ytdPlayer?.getPlayerResponse?.() || null;
+          return element?.getPlayerResponse?.();
         } catch {
-          response = null;
+          return null;
         }
       }
-
-      if (!response && typeof window.ytInitialPlayerResponse !== 'undefined') {
-        response = window.ytInitialPlayerResponse;
+      function currentPathVideoId() {
+        return location.pathname === '/watch'
+          ? new URL(location.href).searchParams.get('v') || ''
+          : location.pathname.match(/^\/(?:shorts|live)\/([^/?#]+)/)?.[1] || '';
       }
 
-      const url = new URL(location.href);
-      const pathVideoIdentity = url.pathname === '/watch'
-        ? String(url.searchParams.get('v') || '')
-        : String(url.pathname.match(/^\/(?:shorts|live)\/([^/?#]+)/)?.[1] || '');
-      const responseVideoIdentity = String(response?.videoDetails?.videoId || '');
+      const pathVideoIdentity = currentPathVideoId();
+      function trackMatchesPath(track) {
+        try {
+          const url = new URL(track.baseUrl);
+          const ids = url.searchParams.getAll('v');
+          return url.protocol === 'https:' && ['www.youtube.com', 'm.youtube.com', 'youtube.com'].includes(url.host)
+            && url.pathname === '/api/timedtext' && ids.length === 1 && ids[0] === pathVideoIdentity;
+        } catch {
+          return false;
+        }
+      }
+      let player, response, responseVideoIdentity, captionTracks;
+      // During a YouTube navigation the URL, player and caption list can become
+      // ready at different times. Wait in this document for this video only.
+      for (let attempt = 0; ; attempt++) {
+        if (currentPathVideoId() !== pathVideoIdentity) return null;
+        player = document.getElementById('movie_player');
+        response = playerResponse(player) || playerResponse(document.querySelector('ytd-player'))
+          || window.ytInitialPlayerResponse;
+        responseVideoIdentity = String(response?.videoDetails?.videoId || '');
+        const status = response?.playabilityStatus?.status;
+        const unavailable = Boolean(status && status !== 'OK');
+        captionTracks = unavailable ? [] : response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
+        // Some partial responses omit videoDetails. Keep the full list and its
+        // indexes only if every track URL independently identifies this video.
+        if (!responseVideoIdentity && !captionTracks.every(trackMatchesPath)) captionTracks = [];
+        const currentTracks = captionTracks.length && (!responseVideoIdentity || responseVideoIdentity === pathVideoIdentity);
+        if (currentTracks || (unavailable && responseVideoIdentity === pathVideoIdentity)
+            || !pathVideoIdentity || attempt >= 12) break;
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
       const videoIdentity = responseVideoIdentity
         && pathVideoIdentity
         && responseVideoIdentity !== pathVideoIdentity
         ? ''
         : responseVideoIdentity || pathVideoIdentity;
 
-      const captionTracks = response
-        ?.captions
-        ?.playerCaptionsTracklistRenderer
-        ?.captionTracks || [];
+      const hint = (t) => ({
+        languageCode: String(t?.languageCode || ''),
+        kind: String(t?.kind || ''),
+        vssId: String(t?.vssId || '')
+      });
+      let activeCaption = null;
+      if (videoIdentity && pathVideoIdentity === responseVideoIdentity) {
+        try {
+          const active = player?.getOption?.('captions', 'track');
+          if (active?.translationLanguage?.languageCode) {
+            activeCaption = hint(active.translationLanguage);
+          } else if (active?.languageCode || active?.vssId) {
+            activeCaption = hint(active);
+          }
+        } catch { /* Some player variants do not expose captions options. */ }
+        if (!activeCaption) {
+          const visible = Array.from(player?.querySelector?.('video')?.textTracks || [])
+            .find(t => t.mode === 'showing' && ['captions', 'subtitles'].includes(t.kind) && t.language);
+          if (visible) activeCaption = hint({languageCode: visible.language});
+        }
+      }
+      const renderer = response?.captions?.playerCaptionsTracklistRenderer;
+      const audio = renderer?.audioTracks?.[renderer.defaultAudioTrackIndex ??
+        (renderer.audioTracks.length === 1 ? 0 : -1)];
+      const defaultCaption = hint(captionTracks[audio?.defaultCaptionTrackIndex]);
 
       const getTrackLabel = (track) => {
         const name = track?.name;
@@ -104,6 +141,7 @@ export async function readVideoMetadata(tabId) {
         title: response?.videoDetails?.title
           || document.title.replace(/\s*-\s*YouTube\s*$/, ''),
         url: location.href,
+        activeCaption, defaultCaption,
         tracks: (videoIdentity ? captionTracks : []).map((track) => ({
           baseUrl: track.baseUrl,
           languageCode: track.languageCode || '',
@@ -1112,15 +1150,22 @@ export async function readRenderedTranscriptV2(tabId) {
  *
  * @param {number} tabId
  * @param {number} startMs
- * @returns {Promise<void>}
+ * @param {string} videoIdentity
+ * @returns {Promise<boolean>}
  */
-export async function seekVideo(tabId, startMs) {
-  await chrome.scripting.executeScript({
+export async function seekVideo(tabId, startMs, videoIdentity) {
+  const results = await chrome.scripting.executeScript({
     target: { tabId },
     world: 'MAIN',
-    args: [startMs / 1000],
-    func: (seconds) => {
+    args: [startMs / 1000, videoIdentity],
+    func: (seconds, expectedId) => {
+      const url = new URL(location.href);
+      const id = url.pathname === '/watch' ? url.searchParams.get('v')
+        : url.pathname.match(/^\/(?:shorts|live)\/([^/?#]+)/)?.[1];
+      if (!expectedId || id !== expectedId) return false;
       const player = document.getElementById('movie_player');
+      const playingId = player?.getVideoData?.()?.video_id;
+      if (playingId && playingId !== expectedId) return false;
 
       if (typeof player?.seekTo === 'function') {
         player.seekTo(seconds, true);
@@ -1138,4 +1183,5 @@ export async function seekVideo(tabId, startMs) {
       return false;
     }
   });
+  return results?.[0]?.result === true;
 }

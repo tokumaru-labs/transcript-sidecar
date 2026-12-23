@@ -1,64 +1,41 @@
 # Privacy Policy — Transcript Sidecar
 
-Last updated: 2026-11-28 (v0.6.2)
+Updated 2026-12-23 for version 0.7.0. This policy covers viewing and exporting captions in Chrome's Side Panel and the floating panel. The bulk and extended export features described here apply starting with version 0.7.0.
 
-Transcript Sidecar is designed to provide its YouTube transcript feature without user accounts, analytics, advertising, tracking, or a developer-operated transcript-processing server.
+Transcript Sidecar does not require a separate account. Tokumaru Labs runs no transcript-processing server and receives no browsing history, video metadata, captions, search terms or exported files from the extension. There are no ads, analytics or tracking.
 
-## Information processed for the transcript feature
+## Viewing one transcript
 
-When the user opens or refreshes Transcript Sidecar on a supported YouTube video, the extension temporarily accesses and processes the following information in the user's browser:
+When you open or refresh the panel on a video, the extension reads the current YouTube URL, video ID, title, available caption tracks and labels, player state, caption request information and the selected captions and timestamps. It uses the video and track IDs to reject stale or mismatched results. The panel displays and searches captions, seeks to timestamps you choose, and formats text for copying and saving.
 
-- the current YouTube URL and video identity, to confirm that caption results belong to the video currently open in YouTube and to prevent stale results from a previous video;
-- the video title, available caption tracks and labels, YouTube-provided caption identifiers and request information, and relevant state from the current YouTube page;
-- the selected caption text and timing information; and
-- an already-open YouTube transcript panel's text and timestamps when that read-only fallback can be used safely.
+The browser contacts YouTube over HTTPS to obtain caption resources and, where necessary, transcript or player data using information supplied by YouTube. The browser can use your current YouTube session. The extension does not read, export or store your login cookies. It does not grant viewing access. If needed, the extension may read the text and timestamps of a transcript panel you already opened when it can check the selected track.
 
-This information is used only to acquire the current video's captions and provide the extension's disclosed features: displaying and formatting the transcript, seeking the current video from a selected timestamp, copying or exporting transcript text at the user's request, and showing local acquisition diagnostics.
+After unsuccessful caption requests, the extension can inspect the current page's recent Resource Timing entries and retry a matching caption request made by the player. If you enable automatic CC recovery, the extension may turn on YouTube's CC control for the current playable video and briefly observe caption requests during that retry. Only a matching request for the selected video and track is used. You can also choose to have CC restored after the attempt. The extension does not run a background network observer. It does not persist signed URLs or authorization parameters or include them in diagnostics.
 
-## Local processing, storage, and browsing activity
+## Channels, playlists and ZIP exports
 
-The current YouTube URL, video identity, page information, caption metadata, and transcript are processed locally in the browser and held only in the extension's active in-memory state as needed to provide the current side or floating panel session. Transcript Sidecar does not save this information as browsing history, a viewing profile, or an activity log. It does not transmit this information to Tokumaru Labs, a Tokumaru Labs-operated server, an analytics service, an advertising service, or a tracking service.
+When you open or refresh the extension on a supported channel or playlist page, or choose the playlist action on a video, the extension requests a public video list from YouTube. A floating panel may refresh as you move between supported pages. The extension processes channel and playlist identifiers, titles, video IDs and URLs, availability, ordering, and temporary request parameters for loading more results. You can choose additional pages and channel tabs. Filtering a list is local.
 
-Transcript search uses the loaded captions in the open panel. Search terms and the search index are transient, are not saved as a search history, and are never sent to YouTube or Tokumaru Labs.
+Starting a ZIP export requests the selected videos' public page data and available default transcripts from YouTube, one video at a time. Bulk requests omit login credentials. YouTube receives the requested identifiers and the normal connection information associated with these requests. The extension does not play the selected videos, toggle CC in bulk or store a background queue. It keeps selections, progress, individual results and the ZIP in memory to show results and support downloading again. Closing or refreshing the panel discards this working state.
 
-Chrome remembers the selected display mode. The extension stores the interface language, floating panel coordinates and the automatic CC and restore-after-retrieval preferences locally. These settings do not contain YouTube URLs, video identities, page information, or transcript content and are not transmitted to Tokumaru Labs.
+## Storage and output
 
-Copy and TXT or Markdown export actions are initiated by the user. Clipboard content and exported files are created locally and remain under the user's browser and operating-system controls.
+Video and caption data are processed in the browser for the active session. The extension does not keep browsing, viewing, activity or search history. Search terms and the search index are transient and are not sent to YouTube or Tokumaru Labs. Chrome remembers the panel mode. The extension stores interface language, display theme, floating panel position and CC preferences locally. These preferences do not contain transcript content or video identifiers.
 
-## Caption acquisition and YouTube communication
+When you request a copy, download or print, the extension formats content on your device. Depending on the format, files may include video titles, public URLs, caption languages, timestamps and transcript text. ZIP files include transcripts plus a CSV inventory and a result report. The inventory includes titles, URLs and results for selected videos even if captions could not be saved. The PDF option opens a print view and uses the browser's print dialog. You choose where to save, print, import or share output. Files, clipboard entries and print jobs remain under your browser, operating system and chosen destination's controls after the panel closes.
 
-To retrieve captions, Transcript Sidecar necessarily communicates with YouTube-provided resources associated with the YouTube video currently open in the browser. This includes fetching a selected YouTube caption resource and, when silent caption acquisition is needed, requesting YouTube's transcript-panel data using request information and context already provided by the current YouTube page.
-
-If direct caption requests fail, the extension may also read the current page's recent Resource Timing entries and retry a matching caption request already made by YouTube's player. This runs only during a user-initiated caption load. It does not install a background network observer or request the webRequest permission. The request must match the current video and selected caption track. Signed request URLs and authentication-related parameters are used only inside the current page helper and are not persisted or included in diagnostics. The browser supplies the current YouTube session when fetching; the extension does not read, export, or store login cookies. Restricted videos still require the user's own YouTube viewing access.
-
-If the user enables automatic CC recovery, a failed silent load can turn on the current playable video's CC control. During this retry, the extension briefly observes the player's caption requests on that page and accepts only requests matching the selected video and track. The user can also choose to turn CC back off after the attempt if the extension turned it on. By default, CC stays on.
-
-Silent caption acquisition uses only YouTube-provided resources on YouTube domains. It does not send the current YouTube URL, video identity, page information, caption metadata, or transcript text to Tokumaru Labs, a third-party transcript provider, an external AI service, or any other developer-operated service. Silent acquisition does not open, click, or reconfigure YouTube's visible transcript interface.
-
-YouTube is a third-party service governed by its own terms and privacy policies. Communication with YouTube uses the secure HTTPS resources provided for the current YouTube page and video.
-
-## Formatting and diagnostics
-
-Full-text, readable-paragraph, timestamped, TXT, and Markdown formatting is performed locally in the extension. The readable-paragraph feature uses local timing and text-length heuristics and does not send transcript text to an external AI service.
-
-Local diagnostics may show the acquisition method, status, counts, approximate response size, or an error message needed to explain a caption-loading result. Transcript Sidecar does not use diagnostics to log transcript text, build browsing history, or track the user, and it does not transmit diagnostics to Tokumaru Labs.
+Local diagnostics may show methods, status, counts, approximate response sizes and error descriptions. They are not used to record transcript text and are not sent to Tokumaru Labs.
 
 ## Permissions
 
-- `scripting`: allows narrowly scoped code to run on supported YouTube pages to read the current URL, video identity, video title, caption and page information, to display the optional floating panel, and to seek playback when the user selects a transcript timestamp.
-- `sidePanel`: displays the transcript interface in Chrome's Side Panel.
-- YouTube-only host permissions: allow the extension to operate on `youtube.com` and `m.youtube.com` pages and retrieve YouTube-provided caption resources. The extension does not request broad `<all_urls>` access.
+- `scripting` reads video, caption and list information on supported YouTube pages, performs narrowly scoped YouTube requests, supports optional CC recovery, displays the floating panel and seeks to a selected timestamp.
+- `sidePanel` displays the caption and export controls in Chrome's Side Panel.
+- Host access is limited to HTTPS on `youtube.com`, `www.youtube.com` and `m.youtube.com`. The extension requests no access to all sites.
 
 ## Purpose limitation and sharing
 
-Information accessed from YouTube is used only to provide Transcript Sidecar's disclosed, user-facing transcript feature. It is not sold, used for advertising, used to create a browsing or viewing profile, used to track the user, or used for an unrelated purpose. Tokumaru Labs does not receive or share this information through the extension, and no human at Tokumaru Labs reads it through the extension.
+The extension uses YouTube data only for these user-facing transcript features. It does not sell data, use it to create profiles, advertise, track users, or share it with an external transcription provider or AI service. No one at Tokumaru Labs reads your transcripts through the extension. YouTube is a separate service governed by its own terms and privacy policy.
 
-Transcript Sidecar's use of information is limited to its disclosed single purpose and complies with the Chrome Web Store User Data Policy, including its Limited Use requirements.
+Transcript Sidecar's use of data is limited to its disclosed single purpose under the Chrome Web Store User Data Policy, including its Limited Use requirements. All executable extension code is packaged locally. YouTube responses are processed as data. The extension does not execute remotely hosted JavaScript or WebAssembly.
 
-## Remote code
-
-The extension does not load or execute remotely hosted JavaScript or WebAssembly. Executable extension code is packaged with the extension. YouTube caption and transcript-panel responses are treated as data, not executable code.
-
-## Changes
-
-If a future version changes these data practices or adds optional cloud transcription, analytics, advertising, or other external data processing, this policy and the Chrome Web Store disclosures must be updated before that version is released.
+We will update this policy and the store disclosures if the extension's data practices change.

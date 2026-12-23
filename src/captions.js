@@ -8,6 +8,7 @@ import {
   normalizeCueList,
   removeRepeatedTranscriptBlock
 } from './text.js';
+import { fetchPlayerCaptionRequest } from './player-caption-request.js';
 import {
   fetchAlternatePlayerCaptionFromPage,
   fetchSilentTranscriptPanelFromPage,
@@ -28,19 +29,43 @@ const FORMAT_ATTEMPTS = [
   ['', parseCaptionBody]
 ];
 
+export async function loadCaptionTrack(input) {
+  const result = await loadCaptionTrackSilently(input);
+  if (result.cues.length) return result;
+  const ccRetry = input.startCcRetry?.();
+  if (!ccRetry) return result;
+
+  const retry = await readPlayerCues(input, result.diagnostics, ccRetry);
+  return {
+    cues: removeRepeatedTranscriptBlock(normalizeCueList(retry.cues)),
+    diagnostics: result.diagnostics,
+    method: retry.cues.length ? 'player-cc-timed-text' : 'none'
+  };
+}
+
+async function readPlayerCues(input, diagnostics, ccRetry) {
+  const result = await fetchPlayerCaptionRequest(input, ccRetry);
+  const cues = result.ok ? parseCaptionBody(result.body || '') : [];
+  const prefix = ccRetry ? 'player-cc' : 'player-request';
+  diagnostics.push(`${prefix}:HTTP ${result.status || 0} ${(result.body || '').length}B ${cues.length} cues`);
+  if (result.errorCode) diagnostics.push(`${prefix}:${result.errorCode}`);
+  return { cues, errorCode: result.errorCode };
+}
+
 /**
  * Load one YouTube caption track using progressively broader fallbacks.
  *
  * 1. Fetch timed-text from the extension context.
  * 2. Fetch the same resources from the YouTube page context.
- * 3. Fetch YouTube transcript panel data silently from page-exposed metadata.
- * 4. Read an already user-opened legacy transcript panel (read-only).
- * 5. Read an already user-opened modern transcript panel (read-only).
+ * 3. Replay a recent matching caption request already made by the player.
+ * 4. Fetch YouTube transcript panel data silently from page-exposed metadata.
+ * 5. Try the existing alternate-player route for xpe-gated tracks.
+ * 6. Read an already user-opened transcript panel (read-only).
  *
  * @param {{ tabId: number, track: unknown, availableTracks: unknown[], expectedVideoIdentity: string }} input
  * @returns {Promise<{cues: Array, diagnostics: string[], method: string}>}
  */
-export async function loadCaptionTrack({
+async function loadCaptionTrackSilently({
   tabId,
   track,
   availableTracks,
@@ -58,6 +83,17 @@ export async function loadCaptionTrack({
   if (!cues.length) {
     cues = await fetchTimedTextFromPage(tabId, baseUrl, diagnostics);
     if (cues.length) method = 'page-timed-text';
+  }
+
+  if (!cues.length) {
+    const playerResult = await readPlayerCues({
+      tabId, track, availableTracks, expectedVideoIdentity
+    }, diagnostics);
+    cues = playerResult.cues;
+    if (playerResult.errorCode === 'video-context-changed') {
+      return { cues: [], diagnostics, method: 'none' };
+    }
+    if (cues.length) method = 'player-request-timed-text';
   }
 
   if (!cues.length) {

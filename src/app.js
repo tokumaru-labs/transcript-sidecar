@@ -1,3 +1,9 @@
+import { initializeDisplay } from './display.js';
+import { bindExportDialog } from './export-dialog.js';
+import { createBulkView } from './bulk-view.js';
+import { bulkText } from './bulk-labels.js';
+import { collectionTarget } from './bulk-youtube.js';
+import { chooseCaption } from './caption-selection.js';
 import { loadCaptionTrack } from './captions.js';
 import { copyText, downloadTextFile, safeFilename } from './files.js';
 import { translate } from './i18n.js';
@@ -36,23 +42,83 @@ const state = {
   videoIdentity: '',
   tracks: [],
   selectedTrackIndex: 0,
+  manualCaption: null,
   loadGeneration: 0,
   cues: []
 };
 
 initializeUi();
 const ui = getUiElements();
+const batchRoot = document.getElementById('bulkPanel');
+const batchSwitch = document.getElementById('bulkSwitch');
+let batchTarget = null;
+const batch = createBulkView(batchRoot, {
+  busyChanged(busy) {
+    batchSwitch.disabled = ui.refreshButton.disabled = busy;
+    document.getElementById('switchDisplay').disabled = busy;
+  }
+});
 
-setupLanguageToggle();
-bindEvents();
-setActionButtonsDisabled(true);
-loadCurrentVideo();
+function refreshBatchText() {
+  batchSwitch.textContent = bulkText(batchRoot.hidden ? 'open' : 'back');
+  batch.translate();
+}
+
+function showCollection() {
+  clearDiagnostics();
+  setContentVisible(false);
+  ui.statusCard.hidden = true;
+  batch.open({ ...batchTarget, tabId: state.tabId });
+  refreshBatchText();
+}
+
+const display = await initializeDisplay(loadCurrentVideo, key => showToast({ key })).catch(() => null);
+if (display) {
+  setupLanguageToggle();
+  setupAutoCc();
+  bindEvents();
+  setActionButtonsDisabled(true);
+  document.body.hidden = false;
+  loadCurrentVideo();
+}
+
+function setupAutoCc() {
+  const settings = new Map([
+    ['transcriptSidecar.autoCc', ui.autoCc],
+    ['transcriptSidecar.restoreCc', ui.restoreCc]
+  ]);
+  for (const [key, checkbox] of settings) {
+    try {
+      checkbox.checked = localStorage.getItem(key) === 'true';
+    } catch { /* The choice still works for this view. */ }
+    checkbox.addEventListener('change', () => {
+      try {
+        localStorage.setItem(key, String(checkbox.checked));
+      } catch { /* Storage can be disabled. */ }
+      if (checkbox === ui.autoCc && checkbox.checked && !ui.diagnostics.hidden) loadSelectedTrack();
+    });
+  }
+  window.addEventListener('storage', event => {
+    for (const [key, checkbox] of settings) {
+      if (event.key === key || event.key === null) checkbox.checked = event.newValue === 'true';
+    }
+  });
+}
 
 function bindEvents() {
+  batchSwitch.addEventListener('click', () => {
+    if (batch.busy || !batchTarget) return;
+    if (batchRoot.hidden) showCollection();
+    else loadCurrentVideo();
+  });
+  document.getElementById('languageToggle').addEventListener('click', refreshBatchText);
+  window.addEventListener('pagehide', () => batch.reset());
+  bindExportDialog(ui, state, showToast);
   ui.refreshButton.addEventListener('click', loadCurrentVideo);
 
   ui.trackSelect.addEventListener('change', async () => {
     state.selectedTrackIndex = Number(ui.trackSelect.value);
+    state.manualCaption = { video: state.videoIdentity, track: state.tracks[state.selectedTrackIndex] };
     await loadSelectedTrack();
   });
 
@@ -113,6 +179,11 @@ function bindEvents() {
 }
 
 async function loadCurrentVideo() {
+  if (batch.busy) return;
+  batch.reset();
+  batchTarget = null;
+  batchSwitch.hidden = true;
+  ui.statusCard.hidden = false;
   const loadGeneration = beginLoad(state);
 
   try {
@@ -122,7 +193,8 @@ async function loadCurrentVideo() {
     setContentVisible(false);
     setStatus({ key: 'status.loadingVideo' }, 'normal', true);
 
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = display.tabId ? { id: display.tabId }
+      : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
     if (!isLoadCurrent(state, loadGeneration)) return;
     if (!tab?.id) throw createUiError('error.noTab');
 
@@ -134,6 +206,13 @@ async function loadCurrentVideo() {
       throw createUiError('error.noMetadata');
     }
 
+    batchTarget = collectionTarget(metadata.url);
+    if (batchTarget && !metadata.isYouTubeVideo) {
+      showCollection();
+      return;
+    }
+    batchSwitch.hidden = !batchTarget;
+    if (batchTarget) refreshBatchText();
     if (!metadata.isYouTubeVideo) {
       throw createUiError('error.notYouTube');
     }
@@ -146,7 +225,9 @@ async function loadCurrentVideo() {
     state.videoUrl = metadata.url || '';
     state.videoIdentity = metadata.videoIdentity;
     state.tracks = Array.isArray(metadata.tracks) ? metadata.tracks : [];
-    state.selectedTrackIndex = 0;
+    if (state.manualCaption?.video !== metadata.videoIdentity) state.manualCaption = null;
+    state.selectedTrackIndex = chooseCaption(state.tracks, state.manualCaption?.track,
+      metadata.activeCaption, metadata.defaultCaption);
 
     if (!state.tracks.length) {
       throw createUiError('error.noTracks');
@@ -156,6 +237,10 @@ async function loadCurrentVideo() {
     renderTrackOptions(state.tracks, state.selectedTrackIndex);
     setContentVisible(true);
 
+    if (state.selectedTrackIndex < 0) {
+      setStatus({ key: 'status.chooseCaption' }, 'normal', false);
+      return;
+    }
     await loadSelectedTrack(loadGeneration);
   } catch (error) {
     if (!isLoadCurrent(state, loadGeneration)) return;
@@ -171,14 +256,15 @@ async function loadSelectedTrack(loadGeneration = beginLoad(state)) {
   const expectedVideoIdentity = state.videoIdentity;
   const track = state.tracks[state.selectedTrackIndex];
 
+  state.cues = [];
+  setActionButtonsDisabled(true);
+  clearTranscript();
+  clearDiagnostics();
   if (!track?.baseUrl || !state.tabId || !expectedVideoIdentity) {
     setStatus({ key: 'error.trackLoadFailed' }, 'error', false);
     return;
   }
 
-  setActionButtonsDisabled(true);
-  clearTranscript();
-  clearDiagnostics();
   // track.label comes from YouTube and is passed through untranslated.
   setStatus(
     { key: 'status.loadingTrack', params: { label: track.label } },
@@ -191,7 +277,12 @@ async function loadSelectedTrack(loadGeneration = beginLoad(state)) {
       tabId: state.tabId,
       track,
       availableTracks: state.tracks,
-      expectedVideoIdentity
+      expectedVideoIdentity,
+      startCcRetry() {
+        if (!ui.autoCc.checked || !isLoadCurrent(state, loadGeneration, selectedTrackIndex)) return false;
+        setStatus({ key: 'status.waitingCc' }, 'normal', true);
+        return { restoreCc: ui.restoreCc.checked };
+      }
     });
 
     if (!isLoadCurrent(state, loadGeneration, selectedTrackIndex)) return;
@@ -205,7 +296,7 @@ async function loadSelectedTrack(loadGeneration = beginLoad(state)) {
     if (!result.cues.length) {
       console.warn('Transcript diagnostics:', result.diagnostics);
       renderDiagnostics(result.diagnostics);
-      throw createUiError('error.bodyFetchFailed');
+      throw createUiError(ui.autoCc.checked ? 'error.bodyFetchFailed' : 'error.offerAutoCc');
     }
 
     state.cues = result.cues;
@@ -237,7 +328,8 @@ async function handleSeek(startMs) {
   if (!state.tabId) return;
 
   try {
-    await seekVideo(state.tabId, startMs);
+    const moved = await seekVideo(state.tabId, startMs, state.videoIdentity);
+    if (!moved) showToast({ key: 'toast.seekFailed' });
   } catch (error) {
     console.error('Seek failed:', error);
     showToast({ key: 'toast.seekFailed' });

@@ -4,14 +4,16 @@
 
 A small, privacy-focused Manifest V3 Chrome extension for copying, formatting, and exporting transcripts from YouTube videos.
 
-**Current version: 0.4.2**
+**Current version: 0.7.0**
 **Publisher: Tokumaru Labs**
 
 > No account. No tracking. No ads. No developer-operated transcript server.
 
 ## Features
 
-- Opens in Chrome Side Panel
+- Search captions in Chrome's Side Panel or a movable floating panel. Choose System, Dark or Editorial.
+- Use **All formats** to save the selected transcript as text, Markdown, an Obsidian note, Word, PDF via print, CSV, SRT, WebVTT or JSON. If subtitle end times are missing, the next start time or a three-second fallback is used.
+- Select videos from public channels or playlists and save a ZIP. A title search preserves the selection. Use **Select matches only** to restrict the export to those results.
 - **Japanese / English interface**, switchable at any time from the **JP** / **EN** toggle in the header
 - Reads available caption tracks from the current YouTube video
 - One-click **Copy full transcript** with artificial caption line breaks removed
@@ -26,6 +28,12 @@ A small, privacy-focused Manifest V3 Chrome extension for copying, formatting, a
 - No ads
 - No developer-operated backend server
 - No third-party runtime JavaScript dependencies
+
+## Export a selection
+
+Open a public channel or playlist on YouTube and open or refresh the panel. Load more videos if needed. Select your videos, choose one of the eight formats other than PDF, check the count and start the ZIP export. Keep the panel and the YouTube tab open.
+
+The extension requests each video's public default captions in sequence without signing in for the batch. Videos without captions and videos requiring authentication may be skipped. The ZIP contains a CSV inventory and a result report. You can stop and save partial results. Split large lists into smaller batches to limit memory use. Only export content you have permission to use.
 
 ## What changed in v0.4.0
 
@@ -85,7 +93,7 @@ The extension requests only:
 
 There is no broad `<all_urls>` permission.
 
-The extension retrieves caption resources associated with the current YouTube video. Transcript text is not sent to a developer-operated application server.
+The extension retrieves caption resources for the current video and for videos you select on YouTube. Transcript text is not sent to a developer-operated application server.
 
 See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 
@@ -95,7 +103,7 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 2. Open `chrome://extensions/` in Chrome.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked**.
-5. Select the extracted `transcript-sidecar-v0.4.2` folder.
+5. Select the extracted `transcript-sidecar-v0.7.0` folder.
 6. Open a YouTube video that has captions.
 7. Click the **Transcript Sidecar** extension icon.
 8. Pick **JP** or **EN** in the header if you want to change the interface language.
@@ -119,49 +127,13 @@ Keeps one caption cue per line with its timestamp.
 
 Includes the video title, source URL, caption track information, and readable paragraph-formatted transcript.
 
-## Project structure
+## Development and tests
 
-```text
-Transcript Sidecar
-├─ manifest.json
-├─ background.js
-├─ sidepanel.html
-├─ sidepanel.css
-├─ src/
-│  ├─ app.js              # application flow and event wiring
-│  ├─ captions.js         # caption-loading fallback strategy
-│  ├─ caption-parsers.js  # JSON3 / XML / WebVTT parsers
-│  ├─ youtube.js          # isolated YouTube page interactions
-│  ├─ text.js             # normalization and export formatting
-│  ├─ i18n.js             # ja/en UI dictionaries and language selection
-│  ├─ ui.js               # DOM rendering and status/toast helpers
-│  └─ files.js            # clipboard and download helpers
-├─ icons/
-├─ README.md
-├─ PRIVACY.md
-├─ CHANGELOG.md
-├─ CONTRIBUTING.md
-├─ SECURITY.md
-├─ STORE_LISTING.md
-├─ RELEASE_CHECKLIST.md
-├─ LICENSE
-├─ TRADEMARKS.md
-└─ .editorconfig
-```
+Load the repository root directly as an unpacked extension. Runtime code is at the root and in `src/`, with translations in `_locales/` and icons in `icons/`. No build or runtime dependencies are needed. Run `npm test` with Node.js 22 or later. For `npm run smoke`, provide esbuild, Playwright and its Chromium browser. The optional `ESBUILD_PATH` and `PLAYWRIGHT_PATH` variables can point to the installed packages. Set `EXTENSION_ROOT` to test an extracted ZIP. The release ZIP excludes `demo/` and `tests/`.
 
-The extension intentionally has **no build step** and **no npm dependencies**. The source folder can be loaded directly into Chrome, which keeps the code easy to audit.
+## Single-video caption acquisition
 
-## Caption extraction strategy
-
-The extension tries several methods in order:
-
-1. YouTube timed-text endpoint from the extension context (`json3`, XML/SRV, WebVTT)
-2. The same timed-text requests from the YouTube page context
-3. YouTube transcript-panel data fetched silently from request metadata already present on the current video page
-4. A read-only scan of an already user-opened legacy transcript panel
-5. A read-only scan of an already user-opened visible transcript panel that does not rely on legacy `ytd-transcript-*` markup
-
-This multi-step approach is used because YouTube's internal caption behavior can vary by video and can change over time.
+The extension tries timed text from the extension and page contexts, a recent matching player request, YouTube transcript data and, where applicable, alternate player metadata. It can also read a matching transcript panel you already opened. Optional automatic CC recovery can turn on CC after a failed silent load and can restore CC when finished. See the [privacy policy](PRIVACY.md) for details.
 
 ## Current limitations
 
