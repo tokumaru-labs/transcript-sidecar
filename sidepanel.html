@@ -6,7 +6,7 @@
   <title>Transcript Sidecar</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
-<body>
+<body hidden>
   <main class="app">
     <header class="header">
       <div>
@@ -24,6 +24,9 @@
         <button id="refreshButton" class="icon-button" type="button" data-i18n-title="header.refresh" data-i18n-aria-label="header.refresh" title="読み込み直す" aria-label="読み込み直す">↻</button>
       </div>
     </header>
+    <div class="display-bar">
+      <button id="switchDisplay" type="button" data-i18n="display.float">フローティングで開く</button>
+    </div>
 
     <section id="statusCard" class="status-card" aria-live="polite">
       <div id="statusSpinner" class="spinner" hidden></div>
@@ -44,6 +47,16 @@
 
       <label class="field-label" for="trackSelect" data-i18n="field.captions">字幕</label>
       <select id="trackSelect" class="track-select"></select>
+
+      <label class="auto-cc">
+        <input type="checkbox" id="autoCc">
+        <span data-i18n="field.autoCc">必要なときにYouTubeのCCを自動でオン</span>
+      </label>
+
+      <label class="auto-cc">
+        <input type="checkbox" id="restoreCc">
+        <span data-i18n="field.restoreCc">自動でオンにしたCCを取得後にオフに戻す</span>
+      </label>
 
       <button id="copyPlainButton" class="primary-button" type="button">
         <span class="button-icon">📋</span>
@@ -69,7 +82,12 @@
         <h2 data-i18n="transcript.heading">Transcript</h2>
         <span id="cueCount" class="cue-count"></span>
       </div>
-      <div id="transcript" class="transcript" aria-live="polite"></div>
+      <div id="searchControls" hidden>
+        <label class="field-label" for="cueSearch" data-i18n="search.label">字幕内検索</label>
+        <input id="cueSearch" type="search" autocomplete="off" spellcheck="false" aria-controls="transcript">
+        <p id="searchSummary" role="status" class="search-summary"></p>
+      </div>
+      <div id="transcript" class="transcript"></div>
     </section>
 
     <footer class="footer">

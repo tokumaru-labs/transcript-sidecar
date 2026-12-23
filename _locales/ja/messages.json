@@ -6,7 +6,7 @@
     "message": "Sidecar"
   },
   "extensionDescription": {
-    "message": "YouTubeの字幕をChromeサイドパネルで表示・コピー・保存。YouTube側の文字起こしパネルを開かず、説明欄をふさぎません。追跡・広告なし。"
+    "message": "YouTubeの字幕をサイドパネルや移動できるフローティングパネルで表示。字幕内検索、コピー、TXT・Markdown保存に対応。追跡・広告なし。"
   },
   "extensionActionTitle": {
     "message": "Transcript Sidecarを開く"
