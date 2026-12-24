@@ -40,6 +40,12 @@ await ctx.route(/^https?:/, route => {
   if (url.hostname === 'www.youtube.com' && url.pathname === '/api/timedtext') {
     return route.fulfill({ json: { events }, headers: { 'Access-Control-Allow-Origin': '*' } });
   }
+  if (url.hostname === 'www.youtube.com' && url.pathname === '/playlist' && url.searchParams.get('list') === 'private') {
+    const contents = [id, 'tSide_67890'].map(videoId => ({ playlistVideoRenderer: { videoId } }));
+    const tabRenderer = { selected: true, content: { sectionListRenderer: { contents } } };
+    const data = { contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer }] } } };
+    return route.fulfill({ contentType: 'text/html', body: '<script>var ytInitialData = ' + JSON.stringify(data) + ';</script>' });
+  }
   return route.abort();
 });
 async function download(page, button, target) {
@@ -176,6 +182,42 @@ try {
   assert.deepEqual(nativeCues[4], [13.5, 15.8, 'Café & 紅茶 <A>']);
   assert.deepEqual(nativeCues[5].slice(0, 2), [3601.009, 3604.009]);
 
+  // A watch page with a list should offer an obvious, full-width action in both languages.
+  const playlist = panel.locator('#bulkSwitch');
+  for (const [lang, label] of [['En', 'Export this playlist'], ['Ja', '再生リストをまとめて保存']]) {
+    await panel.locator('#lang' + lang + 'Button').click();
+    await panel.getByRole('button', { name: label, exact: true }).waitFor();
+    for (const theme of ['dark', 'editorial']) {
+      await panel.locator('#themeSelect').selectOption(theme);
+      for (const width of [280, 350, 374]) {
+        await yt.setViewportSize({ width, height: 820 });
+        const rect = await playlist.boundingBox();
+        const card = await panel.locator('.video-card').boundingBox();
+        assert.ok(rect.height >= 40 && rect.width >= card.width - 1 && rect.y + rect.height <= card.y, JSON.stringify(rect));
+        assert.ok(await playlist.evaluate(el => el.scrollWidth <= el.clientWidth &&
+          el.getBoundingClientRect().right <= innerWidth && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'));
+      }
+    }
+  }
+  const zipLabel = playlist.getByText('ZIP', { exact: true });
+  assert.equal(await zipLabel.isVisible(), true);
+  assert.deepEqual(requests, ['/watch', '/api/timedtext']);
+  await playlist.press('Enter');
+  await panel.locator('.bulk-row').nth(1).waitFor();
+  assert.equal(await playlist.getAttribute('aria-expanded'), 'true');
+  assert.equal(await zipLabel.isVisible(), false);
+  assert.equal(await panel.locator('#content').isVisible(), false);
+  await panel.getByRole('button', { name: '動画の字幕に戻る' }).click();
+  await panel.locator('.cue').first().waitFor();
+  assert.equal(await playlist.getAttribute('aria-expanded'), 'false');
+  assert.equal(await panel.locator('#bulkPanel').isVisible(), false);
+  // Simulate navigating to a single video without a playlist, then refresh the panel.
+  await yt.evaluate(videoId => history.replaceState(null, '', '/watch?v=' + videoId), id);
+  await panel.locator('#refreshButton').click();
+  await panel.locator('#videoUrl:not([href*="list="])').waitFor();
+  await panel.locator('.cue').first().waitFor();
+  assert.equal(await playlist.isVisible(), false);
+
   const demo = await ctx.newPage();
   await demo.goto(pathToFileURL(resolve('demo/書き出しを試す.html')).href);
   await demo.setViewportSize({ width: 1080, height: 700 });
@@ -309,8 +351,8 @@ try {
   await theme.selectOption('dark');
   assert.equal(await background(), navy);
   assert.ok(await action('txt').isEnabled());
-  assert.deepEqual(requests, ['/watch', '/api/timedtext']);
-  console.log('Local demo, quick actions, localized layout, native VTT and print checks passed.');
+  assert.deepEqual(requests, ['/watch', '/api/timedtext', '/playlist', '/api/timedtext', '/api/timedtext']);
+  console.log('Local demo, playlist action, quick actions, localized layout, native VTT and print checks passed.');
 } finally {
   await ctx.close();
 }

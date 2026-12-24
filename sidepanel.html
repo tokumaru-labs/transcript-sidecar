@@ -40,10 +40,20 @@
     </header>
     <div class="display-bar">
       <span class="privacy-badge">LOCAL</span>
-      <button id="bulkSwitch" type="button" hidden></button>
       <button id="switchDisplay" type="button" data-i18n="display.float">フローティングで開く</button>
     </div>
 
+    <button id="bulkSwitch" type="button" class="playlist-action" aria-controls="bulkPanel" aria-expanded="false" hidden>
+      <svg class="playlist-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5h17M3 11h9M3 17h7"/>
+        <path d="M15 10v11l8-5.5z" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="playlist-label"></span>
+      <span class="playlist-zip" aria-hidden="true">ZIP</span>
+      <svg class="playlist-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 3 5 5-5 5"/>
+      </svg>
+    </button>
     <section id="bulkPanel" hidden></section>
     <section id="statusCard" class="status-card" aria-live="polite">
       <div id="statusSpinner" class="spinner" hidden></div>

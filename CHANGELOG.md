@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 — 2026-12-24
+
+- Made **Export this playlist** a full-width button with a playlist icon and ZIP label. It appears when watching a video in a playlist. The same control returns to the current video from the selection screen.
+- Added browser checks for keyboard navigation, both themes, English and Japanese, narrow panels and standalone videos.
+- Synced the English and Japanese listing in this repository with the published Chrome Web Store descriptions. Permissions and data handling are unchanged.
+
 ## 0.7.0 — 2026-12-23
 
 - Preview individual cues and export the full selected transcript as text, Markdown, an Obsidian note, Word, PDF via print, CSV, SRT, WebVTT or JSON.

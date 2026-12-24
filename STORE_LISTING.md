@@ -1,4 +1,4 @@
-# Transcript Sidecar 0.7.0
+# Transcript Sidecar 0.7.1
 
 Tokumaru Labs · [Chrome Web Store](https://chromewebstore.google.com/detail/flkfcafidkoihgaikkihnaggophndgng)
 
@@ -6,59 +6,47 @@ The short summaries live in `_locales/en/messages.json` and `_locales/ja/message
 
 ## English
 
-Transcript Sidecar lets you read and save captions that YouTube makes available. Open it beside a video in Chrome’s Side Panel or use a movable floating panel.
-
-Find a passage
-• Search across caption breaks and see the surrounding lines.
-• Click a timestamp to play that part of the video.
-• Switch between available caption tracks. Copy the full text, readable paragraphs, timestamped lines or Markdown.
+Want to revisit a phrase you heard in a lecture? Search the captions in Transcript Sidecar and click a timestamp to play that part of the video. Read the surrounding lines and copy them into your notes from Chrome’s Side Panel or a floating panel you can move.
 
 Save one transcript
-Choose All formats to preview a passage and save the entire selected track. Choose plain text, Markdown, an Obsidian note with timestamp links, Word (.docx), CSV, SRT, WebVTT or JSON. For PDF, use Save as PDF in the print dialog. Subtitle end times may be inferred when YouTube supplies only start times.
 
-Save a selection as a ZIP
-Open a public YouTube playlist or channel, then open or refresh Transcript Sidecar. Select the videos you want. Searching filters the list without changing your selection. Choose Select matches only to export just the search results.
+Open All formats and move the marker to preview a passage and its timestamp. Choose a document for reading or a format that keeps the timing. The saved file includes the entire selected track. To create a PDF, use the print dialog. If end times are missing, the extension estimates them from the available timing information.
 
-Choose one of the eight file formats other than PDF. Keep the panel and YouTube tab open. The extension requests available default captions one video at a time, without using sign-in credentials for bulk requests. You can stop and keep partial results. The ZIP includes a CSV inventory and a report covering the selected videos, including skipped or unavailable items.
+Save several transcripts together
 
-Appearance
-Use the system setting, Dark or Editorial. Switch the interface between English and Japanese.
+Open the extension on a public YouTube channel or playlist and choose the videos you want. Filtering by title keeps your selection intact. To include just the search results, click Select matches only.
 
-Privacy and limitations
-YouTube receives requests for lists, video pages and captions. Search, formatting and file creation happen locally. No ads, tracking, external AI or developer-operated transcript server.
+Keep the panel and the YouTube tab open while the extension retrieves the default captions for each public video, one at a time, without sign-in credentials. You can stop at any point and save what is ready. The ZIP includes a list of your selections and a report showing which requests succeeded.
 
-Single-video retrieval can use your existing YouTube access. If normal retrieval fails, the extension can retry a matching caption request made by the player. Optional CC recovery can turn captions on and briefly observe matching caption requests. You can choose to turn CC back off after recovery.
+Appearance and privacy
 
-The extension does not transcribe audio or download videos. Captions may be unavailable. Use it only for content you have permission to use.
+Follow your device’s appearance or choose a theme manually. The interface supports English and Japanese.
+
+The extension contacts YouTube for video lists, pages and captions. For a single video, it uses your existing viewing access. If retrieval fails, it may retry a matching request from the player. Optional recovery turns on CC and briefly checks for matching requests. You can have it turn CC back off afterward.
+
+Search and file creation run on your device. The extension does not send transcripts to the developer or an external AI service. It does not transcribe audio or download video files. Use it only with content you have permission to use.
 
 ## 日本語
 
-Transcript Sidecar は、YouTube が提供する字幕を読み、必要な形で保存できる拡張機能です。Chrome のサイドパネルと、動画ページ上で好きな場所に移動できるフローティングパネルを選べます。
-
-見たい場面を探す
-・字幕の区切りをまたいで検索し、前後の文章を確認できます。
-・時刻を押すと、その場面から動画を再生できます。
-・利用可能な字幕の言語を切り替え、全文、読みやすい段落、時刻付きの文章、Markdown をコピーできます。
+講義で聞いた言葉を、もう一度確かめたいときに。Transcript Sidecar で YouTube の字幕を検索し、見つかった時刻をクリックすると、その場面から再生できます。動画の横や、好きな場所に動かせるパネルで前後の文を読み、ノートにコピーできます。
 
 動画1本の字幕を保存する
-「全形式」を開き、目盛りを動かすと時刻と本文を確認できます。保存するのは、選んだ字幕トラックの全文です。
 
-テキスト、Markdown、時刻リンク付きの Obsidian 用ノート、Word（.docx）、CSV、SRT、WebVTT、JSON に対応しています。PDF は印刷画面で「PDF に保存」を選びます。字幕の終了時刻がない場合は次の字幕の開始時刻などから補います。
+「全形式」を開き、目盛りを動かすと、時刻とその場面の文章を確認できます。読み返すための文書や、再生時刻を残せる形式を選んで、選択した字幕の全文を保存できます。PDF は印刷画面から保存します。終了時刻がない場合は、次の行の開始時刻などから補います。
 
-チャンネルや再生リストから選んで一括保存する
-公開チャンネルや再生リストを開いて、拡張機能を起動するか再読み込みします。タイトル検索だけでは選択状態は変わりません。検索結果だけを保存したいときは「一致分だけ選択」を押します。
+複数の動画から選んで一括保存する
 
-PDF 以外の8形式から1つ選んで、ZIP で保存できます。一括保存ではログイン情報を使わず、公開動画の標準の字幕を1本ずつ取得します。処理中はパネルと YouTube のタブを開いたままにしてください。途中で止めても取得済みの分を保存できます。ZIP には、取得できなかった動画も含む選択一覧の CSV と結果レポートが入ります。
+公開チャンネルや再生リストで拡張機能を開き、必要な動画を選びます。検索で一覧を絞っても選択は変わりません。表示中の動画だけを対象にするには「一致分だけ選択」を押してください。
 
-表示設定
-配色は自動、Dark、Editorial から選べます。表示言語は日本語と英語に対応しています。
+一括保存ではログイン情報を使わず、公開動画の標準字幕を1本ずつ取得します。処理中はパネルと YouTube のタブを開いたままにしてください。途中で止めても、取得済みのファイルを一覧と結果レポートと一緒に ZIP で保存できます。
 
-プライバシーと制限
-動画一覧や字幕の取得時に YouTube と通信します。検索、整形、ファイル作成は端末内で行います。広告やトラッキングはなく、字幕を開発者のサーバーや外部 AI に送信しません。
+表示とプライバシー
 
-動画1本の字幕取得には、利用者自身の YouTube の視聴権限が必要です。通常の取得に失敗したときは、動画と選択した字幕に一致するプレーヤーの字幕リクエストを再利用する場合があります。任意の自動復旧を有効にすると、CC をオンにして字幕リクエストを一時的に確認します。復旧後に CC を戻す設定も選べます。
+画面の配色は端末の設定に合わせるか、手動で選べます。表示言語は日本語と英語です。
 
-音声の文字起こしや動画本体のダウンロードは行いません。字幕を取得できない動画もあります。利用する権利や許可のあるコンテンツでお使いください。
+一覧や本文の取得時に YouTube と通信します。動画1本の取得には利用者の視聴権限を使い、取得に失敗した場合はプレーヤーの該当リクエストを再利用することがあります。任意の自動復旧を有効にすると、CC をオンにしてリクエストを一時的に確認します。復旧後に CC を戻す設定もあります。
+
+検索やファイル作成は端末内で行い、内容を開発者のサーバーや外部 AI に送りません。音声の文字起こしや動画本体の保存は行いません。利用する権利や許可のあるコンテンツでお使いください。
 
 ## 単一用途の説明
 
