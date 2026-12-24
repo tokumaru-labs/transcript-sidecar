@@ -60,7 +60,8 @@ const batch = createBulkView(batchRoot, {
 });
 
 function refreshBatchText() {
-  batchSwitch.textContent = bulkText(batchRoot.hidden ? 'open' : 'back');
+  batchSwitch.setAttribute('aria-expanded', String(!batchRoot.hidden));
+  batchSwitch.querySelector('.playlist-label').textContent = bulkText(batchRoot.hidden ? 'open' : 'back');
   batch.translate();
 }
 
