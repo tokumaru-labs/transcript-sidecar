@@ -1,4 +1,4 @@
-# Public release checklist — v0.7.0
+# Public release checklist — v0.7.1
 
 Run the checks below against the release commit. Verify the current store version before uploading.
 
@@ -17,7 +17,8 @@ Run the checks below against the release commit. Verify the current store versio
 - [x] System, Dark and Editorial themes
 - [x] Floating mode, search and optional CC recovery controls
 - [x] Public channel / playlist selection, partial ZIP export and results
-- [x] No new permissions compared with the published 0.6.3 package
+- [x] No new permissions compared with the published 0.7.0 package
+- [x] Playlist export button on playlist watch pages, hidden on standalone videos
 - [x] Click timestamp to seek
 - [x] Duplicate-transcript safeguards
 - [x] JP / EN Side Panel UI and persisted language choice

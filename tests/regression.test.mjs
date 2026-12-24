@@ -71,7 +71,7 @@ test('manifest permissions remain exactly scoped to YouTube Side Panel use', asy
     'https://youtube.com/*',
     'https://m.youtube.com/*'
   ]);
-  assert.equal(manifest.version, '0.7.0');
+  assert.equal(manifest.version, '0.7.1');
   assert.deepEqual(manifest.web_accessible_resources, [{
     resources: ['sidepanel.html'], matches: manifest.host_permissions
   }]);

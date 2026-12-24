@@ -4,7 +4,7 @@
 
 A small, privacy-focused Manifest V3 Chrome extension for copying, formatting, and exporting transcripts from YouTube videos.
 
-**Current version: 0.7.0**
+**Current version: 0.7.1**
 **Publisher: Tokumaru Labs**
 
 > No account. No tracking. No ads. No developer-operated transcript server.
@@ -30,6 +30,8 @@ A small, privacy-focused Manifest V3 Chrome extension for copying, formatting, a
 - No third-party runtime JavaScript dependencies
 
 ## Export a selection
+
+While watching a video in a playlist, choose **Export this playlist** near the top of the panel. The button appears only when the video URL includes a playlist ID. Choose **Back to this video** to return to the current transcript.
 
 Open a public channel or playlist on YouTube and open or refresh the panel. Load more videos if needed. Select your videos, choose one of the eight formats other than PDF, check the count and start the ZIP export. Keep the panel and the YouTube tab open.
 
@@ -103,7 +105,7 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 2. Open `chrome://extensions/` in Chrome.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked**.
-5. Select the extracted `transcript-sidecar-v0.7.0` folder.
+5. Select the extracted `transcript-sidecar-v0.7.1` folder.
 6. Open a YouTube video that has captions.
 7. Click the **Transcript Sidecar** extension icon.
 8. Pick **JP** or **EN** in the header if you want to change the interface language.
